@@ -1000,6 +1000,48 @@ html[data-theme="nuit"] .kt,html[data-theme="cuir"] .kt{background:var(--card)}h
 /* Listes sur téléphone : une ligne par fiche, sans défilement de côté */
 @media (max-width:639px){.tb-l thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tb-l,.tb-l tbody{display:block;width:100%!important;min-width:0!important}.tb-l tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.tb-l td{display:block;border:0!important;padding:0!important}.tb-l td[data-l]:not([data-l=""])::before{content:attr(data-l) " : ";color:var(--muted)}.tb-l td{grid-column:1}.tb-l td.act{grid-column:2;grid-row:1/span 5}.tb-l td.vide{display:none}}
 
+/* ---------- Écran Hôtel : chambres rangées par état, cartes et tableau des clés ---------- */
+.ht{display:flex;flex-direction:column}
+.ht h1,.ht h2,.ht h3{margin:0;font-weight:700!important;letter-spacing:-.02em}
+.ht-h{color:#fff;padding:4px 16px 18px;width:100%;max-width:1760px;margin:0 auto;box-sizing:border-box}.ht-h h1{font-size:27px;color:#fff;line-height:1.15}.ht-h p{margin:3px 0 0;font-size:14.5px;color:#A9BDCF}.ht-h p b{color:#fff}
+.ht-b{display:flex;gap:3px;height:12px;margin:14px 0 10px}.ht-b i{border-radius:4px;min-width:5px}
+.ht-n{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}.ht-n::-webkit-scrollbar{display:none}
+.ht .ht-n button:not(#_a):not(#_b):not(#_c){flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 13px!important;border:0!important;border-radius:12px!important;background:#12304A!important;color:#fff!important;font-size:14px;font-weight:600!important;box-shadow:none!important}.ht-n i{width:12px;height:12px;border-radius:4px}
+:is(.ht,.hf) .htc-occupied{background-color:#FFC56B;color:#3A2100}:is(.ht,.hf) .htc-departing{background-color:#FF9E4A;color:#321900}:is(.ht,.hf) .htc-arriving{background-color:#5DB4E8;color:#04182A}:is(.ht,.hf) .htc-dirty{background-color:#DDE5EC;color:#22384D}:is(.ht,.hf) .htc-free{background-color:#2B5578;color:#fff}:is(.ht,.hf) .htc-oos{background-color:#5B6B7A;color:#fff}:is(.ht,.hf) .htc-late{background-color:#FDDCD6;color:#7A1C10}
+.ht-s{background:#F5F8FB;color:#0B1F33;border-radius:26px 26px 0 0;padding:20px 16px 26px}
+.ht-g{display:flex;flex-direction:column;gap:26px;min-width:0}.ht-g section{scroll-margin-top:84px;min-width:0}.ht-g h2{font-size:20px;margin-bottom:10px}.ht-g h2 span{color:#44576A;font-weight:500;font-size:15px;letter-spacing:0;margin-left:6px}
+.ht-c{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr))}
+.hc{background:#fff;border:1px solid #DDE6EE;border-radius:17px;overflow:hidden;display:flex;flex-direction:column;min-width:0}.hc.sel{border-color:#17629A;box-shadow:0 0 0 2px #17629A}
+.ht .hc-o:not(#_a):not(#_b):not(#_c){display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:0;width:100%;flex:1;border:0!important;border-radius:0!important;padding:0!important;background:none!important;box-shadow:none!important;text-align:left;color:inherit!important;font-weight:400!important;min-height:0!important;white-space:normal;cursor:pointer}
+.hc-t{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px;min-height:46px;box-sizing:border-box;background-size:cover;background-position:center}.hc-t.ph{height:86px;align-items:flex-start;padding:8px}.hc-t b{font-size:23px;font-weight:700;line-height:1;letter-spacing:-.02em;overflow-wrap:anywhere}.hc-t b.sm{font-size:14.5px;line-height:1.2}.hc-t b:not(.sm){flex:none}.hc-t:has(b.sm){flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}.hc-t.ph,.hc-t.ph:has(b.sm){flex-direction:column;align-items:flex-start;justify-content:space-between}.hc-t.ph b{padding:6px 11px;border-radius:9px}.hc-t span{font-size:12.5px;font-weight:600;white-space:nowrap}.hc-t.ph span{padding:5px 9px;border-radius:8px}
+.hc-x{display:block;padding:10px 12px 11px}.hc-x strong{display:block;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}.hc-x small{display:block;font-size:13.5px;line-height:1.4;color:#44576A;margin-top:2px}.hc-x em{display:block;font-style:normal;font-size:13.5px;font-weight:600;color:#9A2617;margin-top:2px}
+.ht .hc-a:not(#_a):not(#_b):not(#_c){margin:0 10px 10px;min-height:44px!important;font-size:14.5px!important;padding:0 4px!important;white-space:nowrap}
+.hk{background:var(--nt2,#0F2A42);border-radius:18px;padding:6px 12px 14px}.hk::before{content:"";display:block;height:6px;border-radius:3px;background:#1C4362;margin:8px 0 0}
+.hk-g{display:grid;gap:0 8px;grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+.ht .hk-k:not(#_a):not(#_b):not(#_c){position:relative;display:flex;flex-direction:column;align-items:center;border:0!important;background:none!important;box-shadow:none!important;padding:0 0 8px!important;min-height:102px!important;color:#fff!important;font-weight:400!important;border-radius:12px!important;min-width:0;cursor:pointer}
+.hk-k svg{width:26px;height:44px;flex:none;margin-bottom:-3px}.hk-k b{width:100%;box-sizing:border-box;border-radius:10px;background:#fff;color:#0B1F33;font-size:18px;font-weight:700;line-height:1.1;padding:8px 3px;text-align:center;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere}.hk-k b.sm{font-size:11.5px;padding:6px 3px}.hk-k span{font-size:12.5px;color:#D3E1EE;margin-top:4px;white-space:nowrap}
+.hk-k:hover svg{transform:rotate(7deg);transform-origin:50% 0}.hk-k svg{transition:transform .2s}.ht .hk-k.sel:not(#_a):not(#_b):not(#_c) b{box-shadow:0 0 0 2px #0F2A42,0 0 0 4px #fff}.hk p{margin:12px 0 0;font-size:13px;color:#A9BDCF}
+.hs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}.ht .hs button:not(#_a):not(#_b):not(#_c){position:relative;min-height:60px!important;border:0!important;border-radius:12px!important;padding:5px 4px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;box-shadow:none!important;background:#FFC56B!important;color:#3A2100!important}.ht .hs button.sel:not(#_a):not(#_b):not(#_c){box-shadow:0 0 0 2px #F5F8FB,0 0 0 4px #17629A!important}
+.hs b{font-size:18px;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis}.hs b.sm{font-size:12px}.hs span{font-size:12px;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hs i{position:absolute;top:6px;right:6px;width:11px;height:11px;border-radius:6px;background:#B3261E;border:1.5px solid #fff;box-sizing:border-box}
+.ht-r{background:#fff;border:1px solid #DDE6EE;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;min-width:0}.ht-r h2{font-size:21px;margin:0}.ht-r>.hz-i{border-top:1px solid #E3EAF0;padding-top:12px}.ht-r>h2+.hz-i{border-top:0;padding-top:0}.ht-r .hz-foot{margin-top:4px}
+.ht-m{display:none}.ht-none{margin:0;font-size:15px;color:#44576A;line-height:1.5}
+/* fiche d'une chambre */
+.hf{display:flex;flex-direction:column;gap:14px;color:#0B1F33}.hf-h{display:flex;align-items:center;gap:8px}.hf-h>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}.hf-h h2{font-size:23px!important;overflow-wrap:anywhere;margin:0}.hf-h div>span{padding:4px 11px;border-radius:8px;font-size:13px;font-weight:700}
+.hf .hf-i:not(#_a):not(#_b):not(#_c){flex:none;width:44px;min-width:0;height:44px;min-height:44px!important;padding:0!important;border:0!important;border-radius:12px!important;background:#EAF1F7!important;color:#0B1F33!important;box-shadow:none!important;display:grid;place-items:center}.hf-i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.hf-p{height:130px;border-radius:14px;background-size:cover;background-position:center}.hf-w strong{display:block;font-size:18px}.hf-w span{font-size:14.5px;color:#44576A}.hf-w.sp{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.hf-w b{font-size:17px;white-space:nowrap}
+.hf-b div{display:flex;gap:4px;height:12px}.hf-b i{flex:1;border-radius:5px;background:#DDE6EE}.hf-b i.on{background:#FFC56B}.hf-b p{display:flex;justify-content:space-between;margin:7px 0 0;font-size:13.5px;color:#44576A}
+.hf-a{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.hf-a :is(button,.btn):not(#_a):not(#_b):not(#_c){min-height:48px!important;padding:0 8px!important;font-size:15px!important;border-radius:13px!important;display:flex;align-items:center;justify-content:center;text-align:center}.hf-a .primary{grid-column:1/-1}.hf-a>:nth-child(even):last-child{grid-column:1/-1}.hf-a:not(:has(.primary))>:nth-child(odd):last-child{grid-column:1/-1}
+.hf-y{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#EEF4F9;border-radius:14px;padding:11px 14px;font-size:14.5px}.hf-y label{margin:0;font-size:14.5px;font-weight:600;color:#0B1F33}.hf-y select{width:auto;min-height:44px;margin:0}.hf-y.al{background:#FDDCD6;color:#7A1C10}
+body.hznight .hz-more{background:#F5F8FB}
+@media (min-width:900px){
+  .ht-h{padding:22px clamp(20px,2.6vw,36px) 24px}.ht-h h1{font-size:38px}.ht-h p{font-size:16px}.ht-b{height:14px}.ht-n{margin:0;padding:2px 0;flex-wrap:wrap}
+  .ht-s{padding:28px clamp(20px,2.6vw,36px) 36px}.ht-w{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,28vw,400px);gap:30px;align-items:start;max-width:1688px;margin:0 auto}.ht-m{display:block}
+  .ht-r{position:sticky;top:88px;padding:22px;max-height:calc(100vh - 110px);overflow-y:auto}
+  .ht-g{order:-1;flex-direction:row;flex-wrap:wrap;gap:30px 26px;align-content:flex-start}.ht-g>*{flex:1 1 100%}.ht-g>:is(#ht-arriving,#ht-departing,#ht-dirty){flex:0 1 calc(var(--n)*196px + (var(--n) - 1)*13px)}.ht-g h2{font-size:22px}.ht-c{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:13px}.hk{padding:8px 20px 18px}.hk-g{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:0 14px}.hs{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+}
+@media (max-width:899px){.ht-w{display:flex;flex-direction:column;gap:26px}.ht-r.vide{display:none}}
+@media (prefers-reduced-motion:reduce){.hk-k svg{transition:none}}
+
 .masq{display:none!important}
 </style>
 </head>
@@ -1429,7 +1471,7 @@ if (window.HorusApp && window.HorusApp.postMessage) {
 }
 /* ---------- Mise à jour de l'application sans réinstaller ni perdre la connexion ---------- */
 const plur = (n, one, many) => `${Number(n) || 0} ${Math.abs(Number(n) || 0) >= 2 ? many : one}`;
-const APP_VERSION = '2026.12.23-61';
+const APP_VERSION = '2026.12.23-62';
 async function refreshApp(){
   toast('Actualisation…');
   try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) { await reg.update(); if (reg.waiting) reg.waiting.postMessage('skipWaiting'); } } catch (_) {}
@@ -2926,14 +2968,14 @@ const LV_DOT = { free:'#3BA55C', occupied:'#1F7AB8', arriving:'#E0A030', departi
 async function roomLiveToday(rooms){
   const t = today();
   const { data } = await sb.from('reservations').select('id,room_id,guest_name,check_in,check_out,status')
-    .eq('establishment_id', S.est).in('status', ['pending', 'confirmed', 'checked_in']).lte('check_in', t).gte('check_out', t);
+    .eq('establishment_id', S.est).in('status', ['pending', 'confirmed', 'checked_in']).lte('check_in', t).or(`check_out.gte.${t},status.eq.checked_in`);
   const R = data || [], out = {};
   rooms.forEach(rm => {
     const stay = R.find(r => r.room_id === rm.id && r.status === 'checked_in');
     const arr = R.find(r => r.room_id === rm.id && r.check_in === t && ['pending', 'confirmed'].includes(r.status));
     let st = 'free', resa = null;
     if (!rm.is_active || rm.housekeeping_status === 'out_of_service') st = 'oos';
-    else if (stay) { st = stay.check_out === t ? 'departing' : 'occupied'; resa = stay; }
+    else if (stay) { st = stay.check_out <= t ? 'departing' : 'occupied'; resa = stay; }
     else if (arr) { st = 'arriving'; resa = arr; }
     else if (moduleOn('menage') && ['dirty', 'cleaning'].includes(rm.housekeeping_status)) st = 'dirty';
     out[rm.id] = { st, resa };
@@ -3086,7 +3128,8 @@ async function renderDashboardCore(){
   const R = resas.data || []; keepResas(R, lateIn.data);
   const arrivals = R.filter(r => r.check_in === t && ['pending','confirmed'].includes(r.status));
   const departures = R.filter(r => r.check_out === t && r.status === 'checked_in');
-  const inHouse = R.filter(r => r.status === 'checked_in');
+  // Un client dont le départ est dépassé occupe toujours sa chambre
+  const inHouse = [...R.filter(r => r.status === 'checked_in'), ...(lateOut.data || [])];
   const cashIn = (pay.data || []).filter(m => m.kind === 'payment' || m.kind === 'income').reduce((a, m) => a + Number(m.amount), 0);
   const total = S.rooms.length, occPct = total ? Math.round(inHouse.length / total * 100) : 0;
   // statut en direct de chaque chambre
@@ -3095,17 +3138,16 @@ async function renderDashboardCore(){
     const arr = arrivals.find(r => r.room_id === rm.id);
     let st = 'free', resa = null;
     if (rm.housekeeping_status === 'out_of_service') st = 'oos';
-    else if (stay) { st = stay.check_out === t ? 'departing' : 'occupied'; resa = stay; }
+    else if (stay) { st = stay.check_out <= t ? 'departing' : 'occupied'; resa = stay; }
     else if (arr) { st = 'arriving'; resa = arr; }
     else if (moduleOn('menage') && ['dirty','cleaning'].includes(rm.housekeeping_status)) st = 'dirty';
     return { rm, st, resa };
   });
-  const countSt = (s) => live.filter(x => x.st === s).length;
   // prévision 7 jours
   const week = [...Array(7)].map((_, i) => { const d = addDays(t, i); const n = R.filter(r => r.check_in <= d && r.check_out > d && r.status !== 'pending').length; const p = R.filter(r => r.check_in <= d && r.check_out > d && r.status === 'pending').length; return { d, n, p, pct: total ? Math.round(n / total * 100) : 0 }; });
   const guide = await dashGuide(R);
   // « À faire » : une seule liste d'actions, triée par urgence
-  const HK = moduleOn('menage'), canAct = RECEP(), cashRole = can(['owner','admin','manager','receptionist','accountant']);
+  const canAct = RECEP(), cashRole = can(['owner','admin','manager','receptionist','accountant']);
   const dueStay = inHouse.filter(r => r.balance > 0 && r.check_out !== t && !(lateOut.data || []).some(x => x.id === r.id));
   // Groupes : arrivées et départs d'un même groupe regroupés sur une ligne
   const GMAP = {}; { const ids = [...arrivals, ...departures].map(r => r.id); if (ids.length) { const { data: gm } = await sb.from('reservations').select('id,group_id,reservation_groups(name)').in('id', ids).not('group_id', 'is', null); (gm || []).forEach(x => GMAP[x.id] = { gid: x.group_id, name: (x.reservation_groups || {}).name || 'Groupe' }); } }
@@ -3114,31 +3156,21 @@ async function renderDashboardCore(){
   let EVT = []; if (hasF('venues')) { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d1 = new Date(d0.getTime() + 864e5); const { data: ev } = await sb.from('venue_event_balances').select('id,title,venue_name,starts_at,ends_at,setup_before,status,attendees,total_amount,paid').eq('establishment_id', S.est).in('status', ['option', 'confirmed', 'in_progress', 'request']).lt('starts_at', d1.toISOString()).gt('ends_at', d0.toISOString()).order('starts_at'); EVT = ev || []; }
   const due = (r) => r.balance > 0 ? 'reste ' + money(r.balance) : 'tout est payé', nm = (r) => esc(r.guest_name || 'Client');
   const T = (c, r, title, sub, btn, attr) => ({ c, room: r.room_id, n: r.room_number, title, sub, btn, attr, tel: r.guest_phone });
-  const dirtyArr = HK ? S.rooms.filter(x => arrivals.some(a => a.room_id === x.id) && ['dirty','cleaning'].includes(x.housekeeping_status)) : [], dirtyOther = live.filter(x => x.st === 'dirty');
   const tasks = !canAct ? [] : [
-    ...(lateOut.data || []).map(r => T('late', r, `${nm(r)} devait partir`, `Le ${dfr(r.check_out)}, ${due(r)}`, 'Départ', `data-checkout="${r.id}"`)),
     ...(lateIn.data || []).map(r => T('late', r, `Arrivée en retard : ${nm(r)}`, `Attendu le ${dfr(r.check_in)}`, 'Traiter', `data-open="${r.id}"`)),
     ...EVT.map(e => ({ c: 'evt', ic: 'E', title: `${e.status === 'request' ? 'Demande : ' : ''}${esc(e.title)}`, sub: `${esc(e.venue_name)}, ${hhmm(e.starts_at)} à ${hhmm(e.ends_at)}${Number(e.total_amount) > Number(e.paid) ? ', reste ' + money(Number(e.total_amount) - Number(e.paid)) : ''}`, btn: 'Ouvrir', attr: `data-evopen="${e.id}"` })),
-    ...dirtyArr.map(x => ({ c: 'dirty', room: x.id, n: x.number, title: 'Chambre à nettoyer', sub: 'Un client l’attend aujourd’hui', btn: 'Propre', attr: `data-hzclean="${x.id}"` })),
     ...GD.big.map(g => ({ c: 'dep', ic: g.rs.length, title: `Départ du groupe ${esc(g.name)}`, sub: 'Ch. ' + g.rs.map(r => esc(r.room_number)).join(', '), btn: 'Voir', attr: `data-grpopen="${g.gid}"` })),
     ...GA.big.map(g => ({ c: 'arr', ic: g.rs.length, title: `Arrivée du groupe ${esc(g.name)}`, sub: 'Ch. ' + g.rs.map(r => esc(r.room_number)).join(', '), btn: 'Accueillir', attr: `data-grpin="${g.gid}"` })),
-    ...GD.rest.map(r => T('dep', r, `${nm(r)} part aujourd’hui`, due(r)[0].toUpperCase() + due(r).slice(1), 'Départ', `data-checkout="${r.id}"`)),
-    ...GA.rest.map(r => T('arr', r, `${nm(r)} arrive`, `${plur(r.nights, 'nuit', 'nuits')}, ${due(r)}${r.source === 'en_ligne' ? ', réservé en ligne' : ''}`, 'Accueillir', `data-checkin="${r.id}"`)),
     ...(pend.data || []).filter(r => !(lateIn.data || []).some(x => x.id === r.id) && !arrivals.some(x => x.id === r.id)).map(r => T('req', r, `Demande de ${nm(r)}`, `${dfr(r.check_in)} au ${dfr(r.check_out)}, ${money(r.total_amount)}`, 'Répondre', `data-open="${r.id}"`)),
-    ...dueStay.map(r => T('due', r, `${nm(r)} doit ${money(r.balance)}`, `En séjour jusqu’au ${dfr(r.check_out)}`, 'Encaisser', `data-open="${r.id}"`)),
-    ...(dirtyOther.length === 1 ? [{ c: 'dirty', room: dirtyOther[0].rm.id, n: dirtyOther[0].rm.number, title: 'Chambre à nettoyer', sub: 'Aucune arrivée prévue aujourd’hui', btn: 'Propre', attr: `data-hzclean="${dirtyOther[0].rm.id}"` }] : dirtyOther.length ? [{ c: 'dirty', ic: dirtyOther.length, title: 'Chambres à nettoyer', sub: 'Ch. ' + dirtyOther.slice(0, 8).map(x => esc(x.rm.number)).join(', ') + (dirtyOther.length > 8 ? '…' : ''), btn: 'Voir', attr: 'data-go="chambres"' }] : []),
+    ...dueStay.map(r => T('due', r, `${nm(r)} doit ${money(r.balance)}`, `En séjour jusqu’au ${dfr(r.check_out)}`, 'Encaisser', `data-hzpay="${r.id}"`)),
     ...(oc ? [{ c: 'late', ic: '!', title: 'Caisse à clôturer', sub: 'Ouverte depuis le ' + new Date(oc.opened_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }), btn: 'Clôturer', attr: 'data-go="caisse"' }] : [])
   ];
   const dueTotal = [...departures, ...dueStay, ...(lateOut.data || [])].reduce((a, r) => a + (r.balance > 0 ? Number(r.balance) : 0), 0);
   const estN = ((S.ests || []).find(x => x.id === S.est) || {}).name || 'Mon établissement', isMgr = can(['owner','admin','manager']), fin = can(['owner','admin','manager','accountant']);
-  const HZ = { live, tasks, arrivals, departures, inHouse, week, canAct };
-  el.innerHTML = `<div class="hz">
-    <div class="hz-l">
-      <div class="hz-head"><div><h1>${esc(estN)}</h1><p>${total ? `<b>${inHouse.length}</b> ${TP().log ? 'logement' : 'chambre'}${inHouse.length > 1 ? 's' : ''} sur ${total} occupé${TP().log ? '' : 'e'}${inHouse.length > 1 ? 's' : ''}` : 'Aucune chambre pour le moment'}<span class="hz-date">, ${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span></p></div>
-        <ul class="hz-leg">${HZ_LEG.filter(k => countSt(k)).map(k => `<li><i class="hz-${k}"></i>${countSt(k)} ${HZ_ST[k][1]}${k === 'free' && countSt(k) > 1 ? 's' : ''}</li>`).join('')}</ul></div>
-      <div id="hzF"></div>
-    </div>
-    <aside class="hz-r" id="hzP" aria-live="polite"></aside>
+  const HZ = { live, tasks, arrivals, departures: [...departures, ...(lateOut.data || [])], late: new Set((lateOut.data || []).map(r => r.id)), missed: lateIn.data || [], coming: R.filter(r => ['pending', 'confirmed'].includes(r.status)), inHouse, week, canAct };
+  el.innerHTML = `<div class="hz ht">
+    <header class="ht-h"><h1>${esc(estN)}</h1><p>${total ? `<b>${inHouse.length}</b> ${TP().log ? 'logement' : 'chambre'}${inHouse.length > 1 ? 's' : ''} sur ${total} occupé${TP().log ? '' : 'e'}${inHouse.length > 1 ? 's' : ''}, ` : ''}${new Date().toLocaleDateString('fr-FR', htPhone() ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' })}</p><div id="htBar"></div></header>
+    <div class="ht-s">${readOnlyNote()}<div class="ht-w"><aside class="ht-r" id="hzP" aria-label="À traiter et fiche de la chambre"></aside><div class="ht-g" id="hzF"></div><div id="htFoot"></div></div></div>
   </div>
   <div class="hz-more">
     <div class="row between hz-mh"><h2>Suivi</h2><div class="row">${cashRole ? `<button type="button" class="small ghost" id="maskBtn" aria-pressed="${!!S.maskMoney}">${S.maskMoney ? 'Afficher les montants' : 'Masquer les montants'}</button>` : ''}${upgradeBtn()}</div></div>
@@ -3159,74 +3191,105 @@ async function renderDashboardCore(){
   hzDraw(HZ); syncNv();
 }
 
-/* ---------- Écran Hôtel : la façade (une fenêtre par chambre) et la liste « À faire » ---------- */
-const HZ_ST = { occupied: ['Séjour', 'en séjour'], arriving: ['Arrivée', 'en arrivée'], departing: ['Départ', 'en départ'], dirty: ['Ménage', 'à nettoyer'], free: ['Libre', 'libre'], oos: ['Fermée', 'hors service'] };
-const HZ_LEG = ['occupied', 'departing', 'arriving', 'dirty', 'free', 'oos'];
-const HZ_MAX = 30; // au-delà, la façade est découpée par étage, ou par tranches de numéros
-function hzParts(live){
-  if (live.length <= HZ_MAX) return null;
-  const fl = (x) => { const f = String(x.rm.floor || '').trim(); if (f) return f; const m = String(x.rm.number).match(/^(\d)\d\d$/); return m ? m[1] : ''; };
-  const by = {}; live.forEach(x => (by[fl(x)] = by[fl(x)] || []).push(x)); const keys = Object.keys(by);
-  if (keys.length > 1 && keys.length <= 12 && !by[''] && Math.max(...keys.map(k => by[k].length)) <= 40) return keys.sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })).map(k => [/^\d+$/.test(k) ? (k === '0' ? 'Rez-de-chaussée' : 'Étage ' + k) : k, by[k]]);
-  const out = []; for (let i = 0; i < live.length; i += 25) { const p = live.slice(i, i + 25); out.push([`${p[0].rm.number} à ${p[p.length - 1].rm.number}`, p]); } return out;
-}
+/* ---------- Écran Hôtel : chambres rangées par état (cartes, tableau des clés) et fiche d'une chambre ---------- */
+const HZ_ST = { occupied: ['En séjour', 'en séjour'], arriving: ['Arrivée', 'arrivée'], departing: ['Départ', 'départ'], dirty: ['Ménage', 'à nettoyer'], free: ['Libre', 'libre'], oos: ['Hors service', 'hors service'] };
+const HZ_ORD = ['arriving', 'departing', 'dirty', 'free', 'occupied', 'oos'];
+const htPhone = () => window.innerWidth < 900;
+const htKey = '<svg viewBox="0 0 26 44" fill="none" stroke="#8FA8BD" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="13" cy="4" r="2.200" fill="#8FA8BD"/><circle cx="13" cy="15" r="7"/><path d="M13 22v18M13 31h6M13 37h5"/></svg>';
+const htNum = (n) => { n = String(n ?? ''); return `<b class="${n.length > 5 ? 'sm' : ''}">${esc(n)}</b>`; };
 function hzDraw(H){
-  const f = $('hzF'); if (!f) return;
-  const parts = hzParts(H.live), at = Math.min(S._hzPart || 0, parts ? parts.length - 1 : 0), L = parts ? parts[at][1] : H.live, n = L.length + 1;
-  const cols = n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : n <= 25 ? 5 : n <= 36 ? 6 : 7, mob = Math.min(cols, 5), rows = Math.ceil(n / cols);
-  const hot = (p) => p.filter(x => H.tasks.some(t => t.room === x.rm.id)).length;
-  f.innerHTML = (parts ? `<div class="hz-parts" role="group" aria-label="Partie de l’établissement">${parts.map(([t, p], i) => `<button type="button" class="lv-chip ${i === at ? 'on' : ''}" data-hzpart="${i}" aria-pressed="${i === at}">${esc(t)}${hot(p) ? ` <b>${hot(p)}</b>` : ''}</button>`).join('')}</div>` : '')
-    + (H.live.length ? `<div class="hz-roof"></div><div class="hz-wall" style="--c:${cols};--m:${mob};--h:${Math.max(70, Math.min(124, Math.floor(500 / rows) - 14))}px">${L.map(x => { const num = String(x.rm.number), st = HZ_ST[x.st];
-      return `<button type="button" class="lv-tile hz-w hz-${x.st}${H.sel === x.rm.id ? ' sel' : ''}" data-hzr="${x.rm.id}" aria-pressed="${H.sel === x.rm.id}" aria-label="${esc(num)} : ${st[0]}${x.resa ? ', ' + esc(x.resa.guest_name || '') : ''}"><span class="hz-n${num.length > 7 ? ' xs' : num.length > 4 ? ' sm' : ''}">${esc(num)}</span>${x.resa ? `<span class="hz-g">${esc(x.resa.guest_name || '')}</span>` : ''}<span class="hz-s">${st[0]}</span></button>`; }).join('')}<span class="hz-door" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M19 47V17h7l13 17V17h7v30h-7L26 30v17z" fill="#0B1F33"/></svg></span></div><div class="hz-ground"></div>`
-      : `<div class="hz-empty"><p>Ajoutez vos chambres : chacune deviendra une fenêtre de la façade.</p>${allowed('chambres') && can(['owner','admin','manager']) ? '<button type="button" class="primary" data-go="chambres">Ajouter mes chambres</button>' : ''}</div>`);
-  f.querySelectorAll('[data-hzpart]').forEach(b => b.onclick = () => { S._hzPart = +b.dataset.hzpart; H.sel = null; hzDraw(H); });
-  f.querySelectorAll('[data-hzr]').forEach(b => b.onclick = () => { H.sel = H.sel === b.dataset.hzr ? null : b.dataset.hzr; f.querySelectorAll('[data-hzr]').forEach(x => { const on = x.dataset.hzr === H.sel; x.classList.toggle('sel', on); x.setAttribute('aria-pressed', on); }); hzPanel(H); });
-  hzPanel(H);
+  const box = $('hzF'); if (!box) return;
+  const by = (k) => H.live.filter(x => x.st === k), word = TP().log ? 'logement' : 'chambre', L0 = (r) => H.late.has(r.id);
+  const pay = (r) => r.balance > 0 ? `<em>Doit ${money(r.balance)}</em>` : '<small>Tout est payé</small>';
+  const band = (rm, st, right) => { const ph = (rm.photos || [])[0]; return ph ? `<span class="hc-t ph" style="background-image:url('${esc(ph)}')">${htNum(rm.number).replace('class="', `class="htc-${st} `)}<span class="htc-${st}">${right}</span></span>` : `<span class="hc-t htc-${st}">${htNum(rm.number)}<span>${right}</span></span>`; };
+  const card = (rm, st, right, body, act = '') => `<div class="hc${H.sel === rm.id ? ' sel' : ''}" data-hzc="${rm.id}"><button type="button" class="lv-tile hc-o" data-hzr="${rm.id}">${band(rm, st, right)}<span class="hc-x">${body}</span></button>${act}</div>`;
+  const rmOf = (r) => S.rooms.find(x => x.id === r.room_id) || { id: r.room_id, number: r.room_number }, nm = (r) => `<strong>${esc(r.guest_name || 'Client')}</strong>`;
+  const dirtyRm = (rm) => moduleOn('menage') && ['dirty', 'cleaning'].includes(rm.housekeeping_status);
+  const act = (attr, l, cls = 'primary') => H.canAct ? `<button type="button" class="${cls} hc-a" ${attr}>${l}</button>` : '';
+  const sec = (k, n, title, inner, sub = '') => n ? `<section id="ht-${k}" style="--n:${n}"><h2>${title}${sub ? `<span>${sub}</span>` : ''}</h2>${inner}</section>` : '';
+  const occ = by('occupied').sort((a, b) => (b.resa.balance > 0) - (a.resa.balance > 0) || (a.resa.check_out < b.resa.check_out ? -1 : a.resa.check_out > b.resa.check_out ? 1 : 0)), free = by('free'), dirty = by('dirty'), oos = by('oos');
+  const dep = [...H.departures].sort((a, b) => L0(b) - L0(a)), owe = occ.filter(x => x.resa.balance > 0), one = (r) => esc(String(r.guest_name || 'Client').split(/\s+/)[0]);
+  const N = { arriving: H.arrivals.length, departing: dep.length, dirty: dirty.length, free: free.length, occupied: occ.length, oos: oos.length };
+  const lab = { arriving: plur(N.arriving, 'arrivée', 'arrivées'), departing: plur(N.departing, 'départ', 'départs'), dirty: `${N.dirty} à nettoyer`, free: plur(N.free, 'libre', 'libres'), occupied: `${N.occupied} en séjour`, oos: `${N.oos} hors service` };
+  $('htBar').innerHTML = H.live.length ? `<div class="ht-b" aria-hidden="true">${['occupied', 'departing', 'arriving', 'dirty', 'free', 'oos'].map(k => by(k).length ? `<i class="htc-${k}" style="flex:${by(k).length}"></i>` : '').join('')}</div><nav class="ht-n" aria-label="Aller à">${HZ_ORD.filter(k => N[k]).map(k => `<button type="button" data-htgo="${k}"><i class="htc-${k}"></i>${lab[k]}</button>`).join('')}</nav>` : '';
+  box.innerHTML = !H.live.length ? `<div class="hz-empty"><p>Ajoutez vos chambres : elles se rangeront ici selon leur état du jour.</p>${allowed('chambres') && can(['owner','admin','manager']) ? '<button type="button" class="primary" data-go="chambres">Ajouter mes chambres</button>' : ''}</div>` : [
+    !N.arriving && !N.departing ? '<p class="ht-none">Aucune arrivée ni départ aujourd’hui.</p>' : '',
+    sec('arriving', N.arriving, lab.arriving, `<div class="ht-c">${H.arrivals.map(r => { const rm = rmOf(r), b = H.live.find(x => x.rm.id === rm.id && x.st !== 'arriving' && x.resa); return card(rm, 'arriving', plur(r.nights, 'nuit', 'nuits'), nm(r) + pay(r) + (b ? `<em>Occupée par ${one(b.resa)}</em>` : dirtyRm(rm) ? '<em>Chambre à nettoyer</em>' : ''), act(`data-checkin="${r.id}"`, 'Accueillir')); }).join('')}</div>`, H.arrivals.length ? 'aujourd’hui' : ''),
+    sec('departing', N.departing, lab.departing, `<div class="ht-c">${dep.map(r => card(rmOf(r), L0(r) ? 'late' : 'departing', L0(r) ? 'En retard' : 'Aujourd’hui', nm(r) + (L0(r) ? `<small>Prévu le ${dfr(r.check_out)}</small>` : '') + pay(r), act(`data-checkout="${r.id}"`, 'Départ'))).join('')}</div>`, 'à enregistrer'),
+    sec('dirty', N.dirty, lab.dirty, `<div class="ht-c">${dirty.map(x => card(x.rm, 'dirty', x.rm.housekeeping_status === 'cleaning' ? 'En cours' : 'Ménage', `<strong>${esc(x.rm.room_type || 'Chambre')}</strong><small>Libre une fois propre</small>`, act(`data-hzclean="${x.rm.id}"`, 'Marquer propre', 'ghost'))).join('')}</div>`),
+    sec('free', N.free, plur(N.free, 'clé disponible', 'clés disponibles'), `<div class="hk"><div class="hk-g">${free.map(x => `<button type="button" class="lv-tile hk-k${H.sel === x.rm.id ? ' sel' : ''}" data-hzr="${x.rm.id}" data-hzc="${x.rm.id}" aria-label="${esc(x.rm.number)}, libre${x.rm.base_rate != null ? ', ' + money(x.rm.base_rate) : ''}">${htKey}${htNum(x.rm.number)}<span>${x.rm.base_rate != null ? money(x.rm.base_rate) : esc(x.rm.room_type || '')}</span></button>`).join('')}</div>${H.canAct ? '<p>Touchez une clé pour réserver ou installer un client.</p>' : ''}</div>`),
+    sec('occupied', N.occupied, lab.occupied, occ.length > 14 ? (owe.length ? `<div class="ht-c" style="margin-bottom:12px">${owe.slice(0, 8).map(x => card(x.rm, 'occupied', `jusqu’au ${dfr(x.resa.check_out)}`, nm(x.resa) + pay(x.resa))).join('')}</div>` : '') + `<div class="hs">${occ.filter(x => !owe.slice(0, 8).includes(x)).sort((a, b) => String(a.rm.number).localeCompare(String(b.rm.number), 'fr', { numeric: true })).map(x => `<button type="button" class="lv-tile${H.sel === x.rm.id ? ' sel' : ''}" data-hzr="${x.rm.id}" data-hzc="${x.rm.id}" aria-label="${esc(x.rm.number)}, ${esc(x.resa.guest_name || '')}${x.resa.balance > 0 ? ', reste à payer' : ''}">${htNum(x.rm.number)}<span>${one(x.resa)}</span>${x.resa.balance > 0 ? '<i></i>' : ''}</button>`).join('')}</div>`
+      : `<div class="ht-c">${occ.map(x => card(x.rm, 'occupied', `jusqu’au ${dfr(x.resa.check_out)}`, nm(x.resa) + pay(x.resa))).join('')}</div>`, owe.length ? plur(owe.length, 'solde à régler', 'soldes à régler') : 'tout est payé'),
+    sec('oos', N.oos, lab.oos, `<div class="ht-c">${oos.map(x => card(x.rm, 'oos', 'Fermée', `<strong>${esc(x.rm.room_type || 'Chambre')}</strong><small>Indisponible à la vente</small>`)).join('')}</div>`)].join('');
+  document.querySelectorAll('[data-htgo]').forEach(b => b.onclick = () => { const s = $('ht-' + b.dataset.htgo); if (s) s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+  box.querySelectorAll('[data-hzr]').forEach(b => b.onclick = () => hzSelect(H, b.dataset.hzr, b.closest('#ht-arriving') ? 'arriving' : ''));
+  hzActs(box, H); hzPanel(H);
+}
+/* Sélection d'une chambre : panneau de droite sur ordinateur, fenêtre sur téléphone */
+function hzSelect(H, id, as = ''){
+  H.sel = !htPhone() && H.sel === id && !as ? null : id; H.as = as;
+  document.querySelectorAll('#hzF [data-hzc]').forEach(x => x.classList.toggle('sel', x.dataset.hzc === H.sel));
+  if (!htPhone()) { const p = $('hzP'); hzPanel(H); if (p) p.scrollTop = 0; return; }
+  modal('<div id="hfM"></div>'); hzFiche(H, $('hfM'), true);
+}
+function hzFiche(H, p, inModal){
+  const i = H.live.findIndex(y => y.rm.id === H.sel), x0 = H.live[i]; if (!x0) return;
+  const arr = H.arrivals.find(r => r.room_id === x0.rm.id), x = H.as === 'arriving' && arr ? { ...x0, st: 'arriving', resa: arr } : x0;
+  const rm = x.rm, rs = x.resa, word = TP().log ? 'Logement' : 'Chambre', mgr = can(['owner','admin','manager']), t = today(), late = rs && H.late.has(rs.id);
+  const HK = moduleOn('menage') && H.canAct, icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const wa = rs && waPhone(rs.guest_phone), tel = rs && rs.guest_phone ? String(rs.guest_phone).replace(/[^\d+]/g, '') : '';
+  const all = rs ? Math.max(1, Math.round((new Date(rs.check_out) - new Date(rs.check_in)) / 864e5)) : 0, done = rs ? Math.min(all, Math.max(0, Math.round((new Date(t) - new Date(rs.check_in)) / 864e5))) : 0, left = all - done;
+  const next = H.coming.find(r => r.room_id === rm.id && r.check_in >= t && (!rs || r.id !== rs.id)), miss = H.missed.find(r => r.room_id === rm.id);
+  const gap = next ? Math.round((new Date(next.check_in) - new Date(t)) / 864e5) : 0, ph = (rm.photos || [])[0], free = !rs && x.st !== 'oos';
+  const contact = [wa && `<a class="btn ghost" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`, tel && `<a class="btn ghost" href="tel:${esc(tel)}">Appeler</a>`];
+  const g = (attr, l, cls = 'ghost') => `<button type="button" class="${cls}" ${attr}>${l}</button>`;
+  const acts = (rs ? (x.st === 'arriving' ? [H.canAct && g(`data-checkin="${rs.id}"`, 'Accueillir', 'primary')] : [H.canAct && rs.balance > 0 && g('data-hfpay', `Encaisser ${money(rs.balance)}`, 'primary'), H.canAct && g(`data-checkout="${rs.id}"`, 'Départ', !(rs.balance > 0) && x.st === 'departing' ? 'primary' : 'ghost'), H.canAct && g('data-hfext', 'Prolonger')]).concat(contact, [g(`data-open="${rs.id}"`, x.st === 'arriving' ? 'Voir la réservation' : 'Voir le séjour', H.canAct ? 'ghost' : 'primary')])
+    : [H.canAct && x.st === 'dirty' && g(`data-hzclean="${rm.id}"`, 'Marquer propre', 'primary'), H.canAct && x.st === 'free' && g('data-hfwalk', 'Client sur place', 'primary'), H.canAct && free && g('data-hfbook', 'Réserver')]).concat([mgr && !rs && g('data-hfedit', 'Modifier')]).filter(Boolean);
+  p.innerHTML = `<div class="hf"><div class="hf-h">${H.live.length > 1 ? `<button type="button" class="hf-i" data-hfgo="-1" aria-label="${word} précédente">${icon('M15 6l-6 6 6 6')}</button>` : ''}<div><h2>${/^\d/.test(String(rm.number)) ? word + ' ' : ''}${esc(rm.number)}</h2><span class="htc-${late ? 'late' : x.st}">${late ? 'En retard' : HZ_ST[x.st][0]}</span></div>${H.live.length > 1 ? `<button type="button" class="hf-i" data-hfgo="1" aria-label="${word} suivante">${icon('M9 6l6 6-6 6')}</button>` : ''}</div>
+    ${ph && !rs ? `<div class="hf-p" style="background-image:url('${esc(ph)}')" role="img" aria-label="Photo"></div>` : ''}
+    ${rs ? `<div class="hf-w"><strong>${esc(rs.guest_name || 'Client')}</strong><span>${[rm.room_type, rs.adults ? plur(rs.adults, 'personne', 'personnes') : '', rs.balance > 0 ? '' : 'tout est payé'].filter(Boolean).map(esc).join(', ')}</span></div>
+      <div class="hf-b"><div aria-hidden="true">${all <= 16 ? [...Array(all)].map((_, k) => `<i class="${k < done ? 'on' : ''}"></i>`).join('') : `<i class="on" style="flex:${done}"></i><i style="flex:${left}"></i>`}</div><p><span>${dfr(rs.check_in)}</span><span>${late ? 'départ dépassé' : x.st === 'arriving' ? plur(all, 'nuit', 'nuits') : left ? plur(left, 'nuit restante', 'nuits restantes') : 'part aujourd’hui'}</span><span>${dfr(rs.check_out)}</span></p></div>`
+      : `<div class="hf-w sp"><div><strong>${esc(rm.room_type || word)}</strong><span>${rm.capacity ? plur(rm.capacity, 'personne', 'personnes') : ''}</span></div>${rm.base_rate != null ? `<b>${money(rm.base_rate)} la nuit</b>` : ''}</div>`}
+    ${miss && !rs ? `<div class="hf-y al"><span>${esc(miss.guest_name || 'Un client')} était attendu le ${dfr(miss.check_in)}</span>${H.canAct ? `<button type="button" class="small ghost" data-open="${miss.id}">Traiter</button>` : ''}</div>` : ''}
+    ${next ? `<div class="hf-y"><span>${rs ? 'Prochain client' : gap ? `<strong>Libre ${plur(gap, 'nuit', 'nuits')}</strong>` : 'Attendu aujourd’hui'}</span><span>${esc(next.guest_name || 'Client')}, le ${dfr(next.check_in)}</span></div>` : free ? '<div class="hf-y"><span><strong>Libre au moins 7 nuits</strong></span><span>Aucune arrivée prévue</span></div>' : ''}
+    <div class="hf-a">${acts.join('')}</div>
+    ${HK ? `<div class="hf-y"><label for="hfHk">Ménage</label><select id="hfHk">${opt(Object.fromEntries(Object.entries(HKS).filter(([k]) => k !== 'out_of_service' || mgr || rm.housekeeping_status === k)), rm.housekeeping_status)}</select></div>` : ''}
+    <button type="button" class="ghost" data-hfx style="width:100%">${inModal ? 'Fermer' : H.canAct ? 'Revenir à la liste à traiter' : 'Fermer la fiche'}</button></div>`;
+  const on = (a, fn) => { const b = p.querySelector(`[${a}]`); if (b) b.onclick = fn; };
+  p.querySelectorAll('[data-hfgo]').forEach(b => b.onclick = () => { const d = +b.dataset.hfgo; H.sel = H.live[(i + d + H.live.length) % H.live.length].rm.id; H.as = ''; document.querySelectorAll('#hzF [data-hzc]').forEach(y => y.classList.toggle('sel', y.dataset.hzc === H.sel)); hzFiche(H, p, inModal); const n = p.querySelector(`[data-hfgo="${d}"]`); if (n) n.focus({ preventScroll: true }); });
+  on('data-hfx', () => { if (inModal) closeModal(); H.sel = null; H.as = ''; document.querySelectorAll('#hzF .sel').forEach(y => y.classList.remove('sel')); if (!inModal) hzPanel(H); });
+  on('data-hfpay', () => openEncaisser(rs, renderDashboard)); on('data-hfext', () => openResaForm({ ...rs }, renderDashboard));
+  on('data-hfwalk', () => openQuickResa({ room_id: rm.id, walkin: true }, renderDashboard)); on('data-hfbook', () => openQuickResa({ room_id: rm.id, check_in: t }, renderDashboard)); on('data-hfedit', () => openRoomForm(rm, renderDashboard));
+  const hk = p.querySelector('#hfHk'); if (hk) hk.onchange = async () => { const v = hk.value; hk.disabled = true;
+    const { error, queued } = await runOrQueue({ kind: 'update', table: 'rooms', id: rm.id, values: { housekeeping_status: v } }, `Ménage · chambre ${rm.number || ''} : ${HKS[v]}`);
+    if (error) { hk.disabled = false; hk.value = rm.housekeeping_status; return toast(errMsg(error), true); } toast(`${word} ${rm.number} : ${HKS[v].toLowerCase()}.`); if (inModal) closeModal(); if (!queued) renderDashboard(); };
+  hzActs(p, H, inModal);
 }
 /* Un nom de logement trop long pour la pastille y devient ses initiales, et le nom complet passe dans le texte */
 const hzLong = (t) => String(t.n ?? '').length > 5;
 const hzTile = (t) => { const n = String(t.n ?? t.ic ?? ''); return `<span class="hz-t hz-c-${t.c}">${esc(hzLong(t) ? n.split(/[\s-]+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase() : n)}</span>`; };
 const hzSub = (t) => (hzLong(t) ? esc(t.n) + ', ' + t.sub[0].toLowerCase() + t.sub.slice(1) : t.sub);
-const hzCall = (tel, who) => tel ? `<a class="hz-call" href="tel:${esc(String(tel).replace(/[^\d+]/g, ''))}" aria-label="Appeler ${who}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>` : '';
+/* Panneau : ce qui ne se voit pas dans les cartes (retards, demandes, groupes, événements, soldes), et l'argent du jour */
 function hzPanel(H){
-  const p = $('hzP'); if (!p) return; const x = H.sel && H.live.find(y => y.rm.id === H.sel);
-  if (x) {
-    const rs = x.resa, rm = x.rm, t = H.tasks.find(y => y.room === rm.id && y.btn !== 'Traiter'), free = !rs && x.st !== 'oos', word = TP().log ? 'Logement' : 'Chambre';
-    const mgr = can(['owner','admin','manager']);
-    p.innerHTML = `<button type="button" class="hz-back" id="hzB"><span aria-hidden="true">‹</span> ${H.canAct ? 'À faire' : 'Aujourd’hui'}</button>
-      <div class="hz-rt"><h2>${/^\d/.test(String(rm.number)) ? word + ' ' : ''}${esc(rm.number)}</h2><span class="hz-pill hz-${x.st}">${HZ_ST[x.st][0]}</span>${rs ? hzCall(rs.guest_phone, esc(rs.guest_name || 'le client')) : ''}</div>
-      <p class="hz-d">${rs ? `<strong>${esc(rs.guest_name || 'Client')}</strong>${dfr(rs.check_in)} au ${dfr(rs.check_out)}, ${plur(rs.nights, 'nuit', 'nuits')}<br>${rs.balance > 0 ? 'Reste ' + money(rs.balance) + ' à payer' : 'Tout est payé'}` : `<strong>${esc(rm.room_type || word)}</strong>${[rm.base_rate != null ? money(rm.base_rate) + ' la nuit' : '', rm.capacity ? plur(rm.capacity, 'personne', 'personnes') : ''].filter(Boolean).join(', ')}${x.st === 'dirty' ? '<br>À nettoyer avant le prochain client' : x.st === 'oos' ? '<br>Hors service' : ''}`}</p>
-      <div class="hz-acts">${[
-        H.canAct && x.st === 'arriving' && `<button type="button" class="primary" data-checkin="${rs.id}">Accueillir</button>`,
-        H.canAct && x.st === 'departing' && `<button type="button" class="primary" data-checkout="${rs.id}">Départ</button>`,
-        H.canAct && x.st === 'dirty' && `<button type="button" class="primary" data-hzclean="${rm.id}">Marquer propre</button>`,
-        H.canAct && free && `<button type="button" class="${x.st === 'free' ? 'primary' : 'ghost'}" id="hzBk">Réserver</button>`,
-        H.canAct && x.st === 'free' && '<button type="button" class="ghost" id="hzWk">Client sur place</button>',
-        rs && `<button type="button" class="${x.st === 'occupied' || !H.canAct ? 'primary' : 'ghost'}" data-open="${rs.id}">Ouvrir le séjour</button>`,
-        mgr && !rs && `<button type="button" class="ghost" id="hzEd">Modifier la chambre</button>`].filter(Boolean).join('')}</div>${H.foot}`;
-    $('hzB').onclick = () => { H.sel = null; hzDraw(H); };
-    const on = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
-    on('hzBk', () => openQuickResa({ room_id: rm.id, check_in: today() }, renderDashboard)); on('hzWk', () => openQuickResa({ room_id: rm.id, walkin: true }, renderDashboard)); on('hzEd', () => openRoomForm(rm, renderDashboard));
-  } else {
-    const L = H.tasks, more = !H.all && L.length > 7, show = more ? L.slice(0, 6) : L, a = show[0];
-    p.innerHTML = `${readOnlyNote()}<h2>${!H.canAct ? 'Aujourd’hui' : L.length ? plur(L.length, 'chose à faire', 'choses à faire') : 'Tout est fait'}</h2>
-      ${!H.canAct ? `<p class="hz-d">${plur(H.arrivals.length, 'arrivée', 'arrivées')} et ${plur(H.departures.length, 'départ', 'départs')} aujourd’hui.</p>` : !a ? '<p class="hz-d">Rien ne presse pour le moment. Touchez une chambre libre pour la réserver.</p>' : `
-      <div class="hz-first"><div class="hz-i">${hzTile(a)}<div class="hz-x"><strong>${a.title}</strong><span>${hzSub(a)}</span></div>${hzCall(a.tel, 'le client')}</div><button type="button" class="primary" ${a.attr}>${a.btn}</button></div>
-      ${show.slice(1).map(t => `<div class="hz-i">${t.room ? `<button type="button" class="lv-tile hz-see" data-hzsee="${t.room}" aria-label="Voir ${esc(String(t.n ?? ''))} sur la façade">${hzTile(t)}</button>` : hzTile(t)}<div class="hz-x"><strong>${t.title}</strong><span>${hzSub(t)}</span></div><button type="button" class="small ghost" ${t.attr}>${t.btn}</button></div>`).join('')}
-      ${more ? `<button type="button" class="ghost" id="hzAll">Voir les ${L.length - 6} autres</button>` : ''}`}${H.foot}`;
-    const al = $('hzAll'); if (al) al.onclick = () => { H.all = true; hzPanel(H); };
-  }
+  const p = $('hzP'); if (!p) return; const phone = htPhone(); p.classList.remove('vide');
+  if (H.sel && !phone && H.live.some(y => y.rm.id === H.sel)) return hzFiche(H, p, false);
+  const L = H.tasks, more = !H.all && L.length > 6, show = more ? L.slice(0, 5) : L; if (phone && !L.length) p.classList.add('vide');
+  p.innerHTML = `<h2>${!H.canAct ? 'Aujourd’hui' : L.length ? `${L.length} à traiter` : 'Rien à traiter'}</h2>
+    ${!H.canAct ? `<p class="ht-none">${plur(H.arrivals.length, 'arrivée', 'arrivées')} et ${plur(H.departures.length, 'départ', 'départs')} aujourd’hui.</p>` : !L.length ? '<p class="ht-none">Ni retard, ni demande, ni solde en attente. Touchez une chambre pour ouvrir sa fiche.</p>' : show.map(t => `<div class="hz-i">${hzTile(t)}<div class="hz-x"><strong>${t.title}</strong><span>${hzSub(t)}</span></div><button type="button" class="small ghost" ${t.attr}>${t.btn}</button></div>`).join('')}
+    ${more ? `<button type="button" class="ghost" id="hzAll">Voir les ${L.length - 5} autres</button>` : ''}${phone ? '' : H.foot}`;
+  const m = $('htFoot'); if (m) m.innerHTML = phone ? H.foot : '';
+  const al = $('hzAll'); if (al) al.onclick = () => { H.all = true; hzPanel(H); };
   hzActs(p, H);
 }
 /* Actions de la liste et de la fiche chambre (mêmes fonctions que le reste de l'application) */
-function hzActs(p, H){
+function hzActs(p, H, inModal){
+  p.querySelectorAll('[data-hzpay]').forEach(b => b.onclick = () => { const r = H.inHouse.find(x => x.id === b.dataset.hzpay); if (r) openEncaisser(r, renderDashboard); });
   p.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openResa(b.dataset.open, renderDashboard));
   p.querySelectorAll('[data-checkout]').forEach(b => b.onclick = () => openResa(b.dataset.checkout, renderDashboard, true));
   p.querySelectorAll('[data-checkin]').forEach(b => b.onclick = async () => { b.disabled = true; try { await openAccueil(b.dataset.checkin, renderDashboard); } finally { b.disabled = false; } });
   p.querySelectorAll('[data-hzclean]').forEach(b => b.onclick = async () => { const rm = S.rooms.find(x => x.id === b.dataset.hzclean) || {}; b.disabled = true;
     const { error, queued } = await runOrQueue({ kind: 'update', table: 'rooms', id: rm.id, values: { housekeeping_status: 'clean' } }, `Ménage · chambre ${rm.number || ''} : ${HKS.clean}`);
-    if (error) { b.disabled = false; return toast(errMsg(error), true); } toast(`Chambre ${rm.number} propre.`); if (!queued) renderDashboard(); });
-  p.querySelectorAll('[data-hzsee]').forEach(b => b.onclick = () => { const parts = hzParts(H.live); if (parts) { const i = parts.findIndex(([, L]) => L.some(x => x.rm.id === b.dataset.hzsee)); if (i >= 0) S._hzPart = i; } H.sel = b.dataset.hzsee; hzDraw(H); if (innerWidth < 900) window.scrollTo({ top: 0 }); });
+    if (error) { b.disabled = false; return toast(errMsg(error), true); } toast(`Chambre ${rm.number} propre.`); if (inModal) closeModal(); if (!queued) renderDashboard(); });
   p.querySelectorAll('[data-evopen]').forEach(b => b.onclick = async () => { const { data: sv } = await sb.from('venue_services').select('*').eq('establishment_id', S.est); S._vservices = sv || []; openEvent(b.dataset.evopen); });
   p.querySelectorAll('[data-grpopen]').forEach(b => b.onclick = () => openGroup(b.dataset.grpopen, () => go('dashboard')));
   p.querySelectorAll('[data-grpin]').forEach(b => b.onclick = () => hzGroupIn(b.dataset.grpin));

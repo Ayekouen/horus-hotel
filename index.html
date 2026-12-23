@@ -1196,7 +1196,7 @@ if (window.HorusApp && window.HorusApp.postMessage) {
 }
 /* ---------- Mise à jour de l'application sans réinstaller ni perdre la connexion ---------- */
 const plur = (n, one, many) => `${Number(n) || 0} ${Math.abs(Number(n) || 0) >= 2 ? many : one}`;
-const APP_VERSION = '2026.12.23-57';
+const APP_VERSION = '2026.12.23-58';
 async function refreshApp(){
   toast('Actualisation…');
   try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) { await reg.update(); if (reg.waiting) reg.waiting.postMessage('skipWaiting'); } } catch (_) {}
@@ -4894,8 +4894,8 @@ sb.auth.onAuthStateChange((evt, sess) => { if (PUBLIC_SLUG) return;
   }
   // Retour sur l'application (changement d'onglet, téléphone en veille, minuit…) : Supabase renvoie « SIGNED_IN » pour la même personne.
   // On ne recharge que si l'utilisateur a réellement changé, et on reste sur l'écran en cours.
-  if (evt === 'SIGNED_OUT') { try { localStorage.removeItem('hh_last_view'); } catch (_) {} S.view = 'dashboard'; return boot(); }
-  if (evt === 'SIGNED_IN') { const was = S.session && S.session.user && S.session.user.id; if (sess && was === sess.user.id && (S.org || S.isAdmin)) { S.session = sess; return; } boot(); }
+  if (evt === 'SIGNED_OUT') { try { localStorage.removeItem('hh_last_view'); } catch (_) {} S.view = 'dashboard'; setTimeout(boot, 0); return; } // différé : attendre boot() ici bloquerait Supabase (session expirée = écran vide)
+  if (evt === 'SIGNED_IN') { const was = S.session && S.session.user && S.session.user.id; if (sess && was === sess.user.id && (S.org || S.isAdmin)) { S.session = sess; return; } setTimeout(boot, 0); }
   if (evt === 'TOKEN_REFRESHED' && sess) S.session = sess;
 });
 boot();

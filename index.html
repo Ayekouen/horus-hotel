@@ -440,6 +440,7 @@ html nav.side [data-view="naya"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http
 .cachedtag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#9A5B00;background:#FFF4E0;border-radius:99px;padding:3px 10px;margin-bottom:10px}
 @media (prefers-reduced-motion:reduce){#boot .bl,#boot .bb i,.sk::after,#netBar::before{animation:none}}
 
+.offbar{position:relative;z-index:5;padding:9px 16px;text-align:center;font-size:14px;font-weight:600;line-height:1.4}
 .syncpill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:99px;background:var(--green-l,#E3F1EA);color:var(--green-d,#1F7AB8);white-space:nowrap;margin-right:auto;margin-left:10px}
 .syncpill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .syncpill.off{background:#2B1E16;color:#FBF6EE}.syncpill.busy{background:#FFF4E0;color:#9A5B00}.syncpill.busy::before{animation:bootp .9s ease-in-out infinite}
@@ -1248,43 +1249,104 @@ const RECOVERY = { pending: /type=recovery/.test(location.hash + location.search
 const NET = { n: 0, cachedAt: null };
 const READ_RPC = /\/rpc\/(is_platform_admin|get_subscription_overview|admin_platform_stats|admin_orgs_overview|admin_naya_overview|financial_report|daily_report|org_team|org_team_v2|business_analytics|pos_summary|my_invitations|stay_price|public_directory|public_reviews|public_get_establishment|public_quote)\b/;
 const DATA_CACHE = 'horus-data-v1';
-function netBarSet(){ const b = document.getElementById('netBar'); if (b) b.classList.toggle('on', NET.n > 0); syncPill(); }
+function netBarSet(){ const b = document.getElementById('netBar'); if (b) b.classList.toggle('on', NET.n > 0 && userWaits()); syncPill(); }
+/* L’utilisateur n'attend quelque chose que s'il vient d'agir : les lectures de fond restent invisibles. */
+function userWaits(){ try { return Date.now() - LAST_ACT < 4000; } catch (_) { return true; } }
 let SYNC_LAST = null;
 function syncPill(){
   const p = document.getElementById('syncPill'); if (!p) return;
   let q = 0; try { q = JSON.parse(localStorage.getItem('hh_offline_sales') || '[]').length; } catch (_) {}
   if (!navigator.onLine) { p.className = 'syncpill off'; p.textContent = 'Hors ligne' + (q ? ` · ${q} en attente` : ''); p.title = 'Les données affichées sont celles enregistrées sur cet appareil.'; return; }
-  if (NET.n > 0 || q) { p.className = 'syncpill busy'; p.textContent = q ? `Synchronisation · ${q}` : 'Synchronisation…'; return; }
-  if (NET.cachedAt) { p.className = 'syncpill busy'; p.textContent = 'Connexion instable'; return; }
+  if (q) { p.className = 'syncpill busy'; p.textContent = `Synchronisation · ${q}`; return; }
+  if (NET.cachedAt) { p.className = 'syncpill busy'; p.textContent = 'Données de ' + new Date(NET.cachedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); p.title = 'Connexion lente : dernières données enregistrées (' + new Date(NET.cachedAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + '). L’écran se met à jour tout seul dès que le réseau répond.'; return; }
+  if (NET.n > 0) return;
   SYNC_LAST = new Date(); p.className = 'syncpill'; p.textContent = 'Synchronisé'; p.title = 'Dernière synchronisation : ' + SYNC_LAST.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 }
 window.addEventListener('online', () => setTimeout(syncPill, 50)); window.addEventListener('offline', () => setTimeout(syncPill, 50));
 function cacheUser(){ try { const raw = localStorage.getItem(Object.keys(localStorage).find(k => /^sb-.*-auth-token$/.test(k)) || '') || sessionStorage.getItem(Object.keys(sessionStorage).find(k => /^sb-.*-auth-token$/.test(k)) || ''); const j = raw && JSON.parse(raw); return (j && j.user && j.user.id) || 'anon'; } catch (_) { return 'anon'; } }
 async function dataKey(url, body){ const raw = url + '|' + (body || ''); let h = raw; try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)); h = [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (_) {} return `https://cache.horus.local/${cacheUser()}/${h}`; }
-/* Connexion lente : délai avant d'afficher les données enregistrées, et rafraîchissement unique quand le réseau répond */
-const SLOW = { ms: 3000, bypass: false, t: null, refresh(v){ clearTimeout(SLOW.t); SLOW.t = setTimeout(() => { if (S.org && S.view === v && $('modal').classList.contains('hidden')) { SLOW.bypass = true; Promise.resolve(go(v)).finally(() => { setTimeout(() => { SLOW.bypass = false; }, 4000); }); } }, 800); } };
+/* Connexion lente : délai avant d'afficher les données enregistrées. */
+const SLOW = { ms: 3000 };
+/* Actualisation en arrière-plan : les lectures de l'écran ouvert sont refaites sans rien montrer. L'écran n'est redessiné que si une donnée a changé,
+   depuis les données déjà reçues (donc sans attente), et seulement si personne n'écrit, ne clique ou n'a de fenêtre ouverte. */
+const BG = { view: null, reqs: new Map(), until: 0, busy: false, dirty: false, fromCache: false, every: 60000,
+  start(v){ BG.view = v; BG.reqs.clear(); BG.until = Date.now() + 10000; BG.dirty = false; },
+  note(url, init){ if (!BG.fromCache && !S._pre && S.view === BG.view && Date.now() < BG.until && BG.reqs.size < 60) BG.reqs.set(url + '|' + (init.body || ''), { url, init }); },
+  root(){ return $('v-' + S.view); },
+  /* Quelqu'un est-il en train d'utiliser l'écran ? */
+  inUse(){
+    if (!$('modal').classList.contains('hidden') || Date.now() - LAST_ACT < 5000) return true;
+    const a = document.activeElement; if (a && a.matches && a.matches('input,textarea,select,[contenteditable="true"]')) return true;
+    if (String(getSelection() || '')) return true;
+    if (document.querySelector('.is-busy,[aria-busy="true"]')) return true;
+    const d = $('dirty'); if (d && /non enregistr/i.test(d.textContent)) return true;
+    return BG.typed();
+  },
+  /* Une valeur a-t-elle été écrite ou modifiée dans l'écran sans être enregistrée ? */
+  typed(){ const r = BG.root(); return !!r && !!r.querySelector('[data-bgt]'); },
+  async check(){
+    if (BG.busy || !S.org || !navigator.onLine || document.hidden || !BG.reqs.size) return;
+    BG.busy = true; const v = S.view;
+    try {
+      const { data } = await sb.auth.getSession(); const tok = data && data.session && data.session.access_token; if (!tok) return;
+      const cc = await caches.open(DATA_CACHE); let changed = false;
+      for (const { url, init } of [...BG.reqs.values()]) {
+        if (S.view !== v) return;
+        const h = new Headers(init.headers || {}); h.set('Authorization', 'Bearer ' + tok);
+        const res = await fetch(url, { method: init.method || 'GET', body: init.body, headers: h }); if (!res.ok) continue;
+        const k = await dataKey(url, String(init.method || 'GET').toUpperCase() === 'POST' ? init.body : ''), old = await cc.match(k), txt = await res.text();
+        if (!old || (await old.text()) !== txt) changed = true;
+        const hh = new Headers(res.headers); hh.set('x-horus-cached-at', new Date().toISOString()); await cc.put(k, new Response(txt, { status: res.status, headers: hh }));
+      }
+      if (S.view !== v) return;
+      if (changed) BG.dirty = true;
+      if (NET.cachedAt) BG.dirty = true;
+      NET.cachedAt = null; offBar(); syncPill(); BG.paint();
+    } catch (_) { /* réseau absent : prochain passage */ } finally { BG.busy = false; }
+  },
+  async paint(){
+    if (!BG.dirty || BG.fromCache || document.hidden || !S.org || S.view !== BG.view || BG.inUse()) return;
+    const r = BG.root(); if (!r) return;
+    BG.dirty = false; BG.fromCache = true;
+    const y = window.scrollY, mh = r.style.minHeight, sel = '*';
+    const scr = [...r.querySelectorAll(sel)].map((e, i) => [i, e.scrollLeft, e.scrollTop]).filter(x => x[1] || x[2]), open = [...r.querySelectorAll('details')].map(e => e.open);
+    r.style.minHeight = r.offsetHeight + 'px';
+    try { await renderView(S.view); } catch (_) {} finally {
+      BG.fromCache = false; r.style.minHeight = mh;
+      const all = r.querySelectorAll(sel); scr.forEach(([i, x, t]) => { if (all[i]) { all[i].scrollLeft = x; all[i].scrollTop = t; } });
+      r.querySelectorAll('details').forEach((e, i) => { if (i < open.length) e.open = open[i]; });
+      if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+    }
+  } };
+setInterval(() => BG.check(), BG.every); setInterval(() => BG.paint(), 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => BG.check(), 1200); });
+['input','change'].forEach(ev => document.addEventListener(ev, (e) => { const t = e.target; if (t && t.matches && t.matches('input,textarea,select')) { if (t.value === '' && t.type !== 'checkbox') delete t.dataset.bgt; else t.dataset.bgt = '1'; } }, true));
 async function hhFetch(input, init = {}){
   const url = typeof input === 'string' ? input : input.url, method = String(init.method || (input && input.method) || 'GET').toUpperCase();
   const rest = url.includes('/rest/v1/'), cacheable = rest && 'caches' in window && (method === 'GET' || (method === 'POST' && READ_RPC.test(url)));
+  if (cacheable) {
+    BG.note(url, { method, body: init.body, headers: init.headers });
+    if (BG.fromCache) { try { const m = await (await caches.open(DATA_CACHE)).match(await dataKey(url, method === 'POST' ? init.body : '')); if (m && Date.now() - new Date(m.headers.get('x-horus-cached-at')) < 180000) return m; } catch (_) {} }
+  }
   NET.n++; netBarSet();
+  const fresh = () => { if (NET.cachedAt) { NET.cachedAt = null; if (typeof offBar === 'function') setTimeout(offBar, 0); } };
   const store = async (r) => { if (cacheable && r.ok) { const k = await dataKey(url, method === 'POST' ? init.body : ''); const c = r.clone(); const h = new Headers(c.headers); h.set('x-horus-cached-at', new Date().toISOString()); c.blob().then(b => caches.open(DATA_CACHE).then(cc => cc.put(k, new Response(b, { status: c.status, headers: h })))).catch(() => {}); } return r; };
   try {
     const net = fetch(input, init).then(store);
     // Connexion lente : au-delà de 3 s, on affiche les dernières données enregistrées ; la réponse réseau met ensuite l'écran à jour.
-    if (cacheable && !SLOW.bypass) {
+    if (cacheable) {
       const slow = new Promise(res => setTimeout(() => res('slow'), SLOW.ms));
       const first = await Promise.race([net.then(r => ({ r }), e => ({ e })), slow]);
       if (first === 'slow') {
         const m = await (await caches.open(DATA_CACHE)).match(await dataKey(url, method === 'POST' ? init.body : '')).catch(() => null);
         if (m) { NET.cachedAt = m.headers.get('x-horus-cached-at'); if (typeof offBar === 'function') setTimeout(offBar, 0);
-          const v = S.view; net.then(() => { SLOW.refresh(v); }).catch(() => {}); return m; }
-        const r2 = await net; NET.cachedAt = null; return r2;
+          const v = S.view; net.then((r) => { if (r.ok) { fresh(); if (S.view === v && !S._pre) BG.dirty = true; } }).catch(() => {}); return m; }
+        const r2 = await net; fresh(); return r2;
       }
       if (first.e) throw first.e;
-      NET.cachedAt = null; return first.r;
+      fresh(); return first.r;
     }
-    const r = await net; if (cacheable) NET.cachedAt = null;
-    return r;
+    return await net;
   } catch (e) {
     if (cacheable) { try { const m = await (await caches.open(DATA_CACHE)).match(await dataKey(url, method === 'POST' ? init.body : '')); if (m) { NET.cachedAt = m.headers.get('x-horus-cached-at'); if (typeof offBar === 'function') setTimeout(offBar, 0); return m; } } catch (_) {} }
     throw e;
@@ -1471,7 +1533,7 @@ if (window.HorusApp && window.HorusApp.postMessage) {
 }
 /* ---------- Mise à jour de l'application sans réinstaller ni perdre la connexion ---------- */
 const plur = (n, one, many) => `${Number(n) || 0} ${Math.abs(Number(n) || 0) >= 2 ? many : one}`;
-const APP_VERSION = '2026.12.23-62';
+const APP_VERSION = '2026.12.23-63';
 async function refreshApp(){
   toast('Actualisation…');
   try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) { await reg.update(); if (reg.waiting) reg.waiting.postMessage('skipWaiting'); } } catch (_) {}
@@ -1498,7 +1560,7 @@ async function checkUpdate(){
   } catch (_) {}
 }
 /* Mise à jour automatique : appliquée seulement à un moment sans risque (aucune saisie, fenêtre ou opération en cours) */
-let UPD_PENDING = false, LAST_ACT = Date.now(), WAS_HIDDEN = false;
+let UPD_PENDING = false, LAST_ACT = Date.now();
 ['pointerdown','keydown','input','scroll','touchstart'].forEach(ev => document.addEventListener(ev, () => { LAST_ACT = Date.now(); }, { passive: true, capture: true }));
 function safeToUpdate(){
   if (!$('modal').classList.contains('hidden')) return false;
@@ -1506,11 +1568,11 @@ function safeToUpdate(){
   if (document.querySelector('.is-busy,[aria-busy="true"]')) return false;
   const d = $('dirty'); if (d && /non enregistr/i.test(d.textContent)) return false;
   if (typeof NET !== 'undefined' && NET.n > 0) return false;
+  if (typeof BG !== 'undefined' && BG.typed()) return false;
   return true;
 }
 function autoUpdate(reason){ if (UPD_PENDING && safeToUpdate()) { UPD_PENDING = false; refreshApp(); } }
-setInterval(() => { if (UPD_PENDING && Date.now() - LAST_ACT > 120000) autoUpdate('idle'); }, 15000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') WAS_HIDDEN = true; else if (WAS_HIDDEN) { WAS_HIDDEN = false; setTimeout(() => autoUpdate('return'), 1500); } });
+setInterval(() => { if (UPD_PENDING && Date.now() - LAST_ACT > (document.hidden ? 30000 : 600000)) autoUpdate('idle'); }, 15000);
 setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 5 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -2203,7 +2265,7 @@ function startNayaWatch(){
   if (!S.org || !can(['owner','admin','manager','receptionist'])) return;
   try { if (!localStorage.getItem(nayaKey())) localStorage.setItem(nayaKey(), new Date().toISOString()); } catch (_) {}
   const tick = async () => {
-    if (!S.org || !navigator.onLine || !$('modal').classList.contains('hidden')) return; // on attend qu'aucune fenêtre ne soit ouverte
+    if (!S.org || !navigator.onLine || !$('modal').classList.contains('hidden') || BG.typed() || (document.activeElement && document.activeElement.matches('input,textarea,select'))) return; // on attend qu'aucune fenêtre ni saisie ne soit en cours
     let last; try { last = localStorage.getItem(nayaKey()); } catch (_) {}
     last = last || new Date(Date.now() - 60000).toISOString();
     const { data } = await sb.from('reservation_balances').select('id,establishment_id,guest_name,guest_phone,room_number,check_in,check_out,nights,adults,status,total_amount,created_at')
@@ -2637,7 +2699,7 @@ function go(view){
   if (view === 'admin' && !S.isAdmin) view = 'abonnement';
   if (S.org && !allowed(view)) view = (memberViews(S.member) || ['dashboard']).find(allowed) || 'dashboard';
   if (!S.org && view !== 'admin') view = 'admin';
-  S.view = S._shown = view; try { localStorage.setItem('hh_last_view', view); } catch (_) {}
+  S.view = S._shown = view; BG.start(view); try { localStorage.setItem('hh_last_view', view); } catch (_) {}
   if (!navigator.onLine && S.offlineBoot && view !== 'resto') { /* vue sans données hors connexion */ }
   document.querySelectorAll('nav.side [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view && (!b.dataset.rtab || b.dataset.rtab === (S.rTab || 'caisse'))));
   if (typeof drawSubnav === 'function') drawSubnav();
@@ -2648,8 +2710,11 @@ function go(view){
   if (typeof syncTabbar === 'function') syncTabbar();
   nightMode(view);
   window.scrollTo(0, 0);
+  renderView(view);
+}
+function renderView(view){
   if (lockedView(view)) return renderLocked(view);
-  ({ gestion: renderGestion, salles: renderSalles, produits: renderProduits, naya: renderNaya, passes: renderPasses, inventaire: renderInventaire, pointage: renderPointage, resto: renderResto, rapports: renderRapports, controle: renderControle, equipe: renderEquipe, mapage: renderMaPage, dashboard: renderDashboard, reservations: renderReservations, planning: renderPlanning, clients: renderClients, caisse: renderCaisse, depenses: renderDepenses, factures: renderFactures, tarifs: renderTarifs, abonnement: renderAbonnement, chambres: renderChambres, admin: renderAdmin })[view]();
+  return ({ gestion: renderGestion, salles: renderSalles, produits: renderProduits, naya: renderNaya, passes: renderPasses, inventaire: renderInventaire, pointage: renderPointage, resto: renderResto, rapports: renderRapports, controle: renderControle, equipe: renderEquipe, mapage: renderMaPage, dashboard: renderDashboard, reservations: renderReservations, planning: renderPlanning, clients: renderClients, caisse: renderCaisse, depenses: renderDepenses, factures: renderFactures, tarifs: renderTarifs, abonnement: renderAbonnement, chambres: renderChambres, admin: renderAdmin })[view]();
 }
 
 /* ---------- Tarifs ---------- */
@@ -5091,15 +5156,15 @@ function cacheSet(k, v){ try { localStorage.setItem('hh_c_' + k, JSON.stringify(
 function cacheGet(k){ try { return JSON.parse(localStorage.getItem('hh_c_' + k) || 'null'); } catch (_) { return null; } }
 function offBar(){
   let b = $('offBar'); const q = offQueue().filter(x => x.org === S.org), ob = outbox().filter(x => x.org === S.org);
-  const show = !navigator.onLine || q.length || ob.length || NET.cachedAt;
+  const show = !navigator.onLine || q.length || ob.length; // connexion lente : signalée seulement par la pastille d'état
   if (!show) { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement('div'); b.id = 'offBar'; b.setAttribute('role', 'status'); b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:70;padding:6px 12px;text-align:center;font-size:13px;font-weight:700'; document.body.appendChild(b); }
+  if (!b) { b = document.createElement('div'); b.id = 'offBar'; b.setAttribute('role', 'status'); b.className = 'offbar'; document.body.prepend(b); }
   b.style.background = navigator.onLine ? 'var(--amber-l)' : 'var(--amber)'; b.style.color = navigator.onLine ? 'var(--amber)' : 'var(--amber-l)';
   const when = NET.cachedAt ? ' (données du ' + new Date(NET.cachedAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ')' : '';
   b.innerHTML = navigator.onLine
-    ? (q.length ? `${plur(q.length, 'vente faite', 'ventes faites')} hors connexion en cours d’envoi… <button type="button" class="small ghost" id="offSync" style="min-height:26px;margin-left:6px">Envoyer</button>` : `Connexion instable : affichage des dernières données enregistrées${when}.`)
-    : `Hors connexion — consultation des données enregistrées sur cet appareil${when}. Encaissements, arrivées, départs, ménage et ventes annexes sont enregistrés et envoyés au retour du réseau${q.length ? ` · ${plur(q.length, 'vente', 'ventes')} en attente d’envoi` : ''}.`;
-  if (ob.length) { b.insertAdjacentHTML('beforeend', ` · <button type="button" class="small ghost" id="offOb" style="min-height:26px;margin-left:6px">${plur(ob.length, 'action en attente', 'actions en attente')}${ob.some(x => x.failed) ? ' (dont refusées)' : ''}</button>`); $('offOb').onclick = openOutbox; }
+    ? (q.length ? `${plur(q.length, 'vente faite', 'ventes faites')} hors connexion en cours d’envoi… <button type="button" class="small ghost" id="offSync" style="min-height:26px;margin-left:6px">Envoyer</button>` : '')
+    : `Hors connexion${when}. Encaissements, arrivées, départs, ménage et ventes annexes partiront au retour du réseau${q.length ? ` · ${plur(q.length, 'vente', 'ventes')} en attente` : ''}.`;
+  if (ob.length) { b.insertAdjacentHTML('beforeend', `${b.textContent.trim() ? ' · ' : ''}<button type="button" class="small ghost" id="offOb" style="min-height:26px;margin-left:6px">${plur(ob.length, 'action en attente', 'actions en attente')}${ob.some(x => x.failed) ? ' (dont refusées)' : ''}</button>`); $('offOb').onclick = openOutbox; }
   const s = $('offSync'); if (s) s.onclick = () => { syncOffline(); syncOutbox(); };
 }
 async function syncOffline(){
@@ -5117,7 +5182,7 @@ async function syncOffline(){
   if (failed.length && can(['owner', 'admin', 'manager'])) toast(`${plur(failed.length, 'vente hors connexion refusée', 'ventes hors connexion refusées')} (ex. stock insuffisant) : voir Restaurant & Bar → Ventes.`, true);
   if (S.view === 'resto') renderResto();
 }
-window.addEventListener('online', () => { NET.cachedAt = null; offBar(); syncOffline(); if (S.org && S.view) go(S.view); });
+window.addEventListener('online', () => { NET.cachedAt = null; offBar(); syncOffline(); BG.dirty = true; setTimeout(() => BG.check(), 1500); });
 /* Préchargement : quand la connexion est bonne, les écrans principaux sont préparés en arrière-plan (consultables ensuite hors ligne) */
 async function preloadViews(){
   if (!S.org || !navigator.onLine || PRELOAD.done === S.est) return;

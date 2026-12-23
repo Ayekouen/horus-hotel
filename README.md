@@ -21,3 +21,7 @@ SaaS de gestion d'hôtels et de résidences meublées (Côte d'Ivoire) : réserv
 
 ## Reste à faire
 Sous-domaines et domaines personnalisés (nécessitent un nom de domaine), migration vers Vercel, paiement en ligne, notifications WhatsApp/SMS, contrôles anti-fraude du gérant.
+
+## Dossier `modules/`
+
+Parties de Nuittea Manager chargées après l'ouverture par `index.html` (fonction `mod()`), pour accélérer le premier affichage. À chaque publication, changer `APP_VERSION` dans `index.html` et le nom du cache dans `sw.js`. Une fonction d'un module appelée depuis ailleurs doit avoir son relais dans la liste placée sous `mod()`.

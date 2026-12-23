@@ -1,5 +1,5 @@
 // Horus Hotel : installation et ouverture hors connexion de l'interface (les données restent en ligne)
-const C = 'horus-v145';
+const C = 'horus-v146';
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|fonts\.(googleapis|gstatic)\.com)\//;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', './manifest.webmanifest', './icon.svg', './vendor/supabase-2.45.4.js']))); });
 self.addEventListener('activate', e => e.waitUntil(self.registration.getNotifications().then(l => l.forEach(n => { if (!(n.tag || '').match(/^(booking|payment|control|stock|cancel|daily|test)/)) n.close(); })).catch(() => {}).then(() => caches.keys()).then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
@@ -12,6 +12,11 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.origin !== location.origin) return;
+  // Parties du logiciel : l'adresse contient la version, la copie locale est donc toujours la bonne
+  if (u.pathname.includes('/modules/') && u.searchParams.has('v')) {
+    e.respondWith(caches.open(C).then(c => c.match(e.request).then(m => m || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => c.match(e.request, { ignoreSearch: true }).then(x => x || Response.error())))));
+    return;
+  }
   const fresh = e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html') || u.pathname.endsWith('sw.js');
   e.respondWith(fetch(e.request, fresh ? { cache: 'no-cache' } : undefined).then(r => { const c = r.clone(); caches.open(C).then(x => x.put(fresh && e.request.mode === 'navigate' ? './' : e.request, c)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || caches.match('./'))));
 });

@@ -10,7 +10,7 @@ function renderTarifs(){
     const save = p.monthly_price * 12 - (p.yearly_price || 0);
     const label = isCur ? 'Formule actuelle' : (o.billing_cycle && o.billing_cycle !== 'trial' ? 'Passer à cette formule' : 'Choisir cette formule');
     const prev = paid[paid.indexOf(p) - 1];
-    const feats = (p.features || []).filter(f => !prev || !(prev.features || []).includes(f)).slice(0, 9).map(f => `<li>${esc(FEAT[f] || f)}</li>`).join('');
+    const feats = (p.features || []).filter(f => !prev || !(prev.features || []).includes(f)).filter(f => !masque(FEAT_MASQ[f])).slice(0, 9).map(f => `<li>${esc(FEAT[f] || f)}</li>`).join('');
     return `<div class="plan ${p.is_recommended ? 'reco' : ''}">
       ${p.is_recommended ? '<div class="badge">RECOMMANDÉ</div>' : ''}
       <h3 style="font-size:24px">${esc(p.name)}</h3>
@@ -33,7 +33,7 @@ function renderTarifs(){
     </div>
     <div class="grid tarif-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,178px),1fr));align-items:stretch;margin-bottom:18px;gap:12px">${cards}</div>
     <div class="grid g2">
-      ${trial ? `<div class="card row between"><div><h3 style="font-size:20px">${esc(trial.name)} · ${trial.trial_days} jours</h3><div class="muted" style="font-size:14px">0 FCFA · toutes les fonctions · chambres illimitées · ${trial.max_users} utilisateurs · 1 caisse · 1 devise</div></div>
+      ${trial ? `<div class="card row between"><div><h3 style="font-size:20px">${esc(trial.name)} · ${trial.trial_days} jours</h3><div class="muted" style="font-size:14px">0 FCFA · toutes les fonctions · chambres illimitées · ${trial.max_users} utilisateurs · 1 caisse</div></div>
         <button class="${o.billing_cycle === 'trial' ? '' : 'ghost'}" disabled>${o.billing_cycle === 'trial' ? 'Essai en cours' : 'Essai déjà utilisé'}</button></div>` : ''}
       ${ent ? `<div class="card row between" style="background:var(--ink);color:#fff;border-color:var(--ink)"><div><h3 style="font-size:20px">${esc(ent.name)}</h3><div style="font-size:14px;color:var(--muted)">Sur devis · ${esc(ent.description || '')}</div></div>
         <button class="gold" data-quote>Demander un devis</button></div>` : ''}

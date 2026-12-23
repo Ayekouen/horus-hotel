@@ -147,7 +147,7 @@ async function resaExtras(id, refresh){
     const pair = (k) => { const a = M.filter(x => x.kind === k), i = a.find(x => x.moment === 'checkin'), o = [...a].reverse().find(x => x.moment === 'checkout'); return { i, o, use: i && o ? Math.max(0, o.value - i.value) : null, pu: (o && o.unit_price) || (i && i.unit_price) || null }; };
     const W = pair('water'), E2 = pair('electricity');
     const line = (lab, u, P) => `<div class="row between" style="font-size:14px;border-bottom:1px solid var(--line);padding:6px 0;flex-wrap:nowrap"><span>${lab}</span><span>${P.i ? P.i.value : '—'} → ${P.o ? P.o.value : '—'}${P.use != null ? ` · <strong>${P.use} ${u}</strong>${P.pu ? ' = ' + money(P.use * P.pu) : ''}` : ''}</span></div>`;
-    h += `<div><strong>Relevés des compteurs</strong><div style="margin-top:6px">${line('Eau', 'm³', W)}${line('Électricité', 'kWh', E2)}</div>
+    if (!masque('compteurs')) h += `<div><strong>Relevés des compteurs</strong><div style="margin-top:6px">${line('Eau', 'm³', W)}${line('Électricité', 'kWh', E2)}</div>
       <div class="row" style="margin-top:8px;gap:8px"><button type="button" class="small ghost" data-mr="checkin">Relevé d’arrivée</button><button type="button" class="small ghost" data-mr="checkout">Relevé de départ</button></div></div>`;
   }
   if (TP().keys && ['pending', 'confirmed', 'checked_in'].includes(r.status)) h += `<div><button type="button" class="ghost" id="keyWa" style="width:100%;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>Infos d’arrivée par WhatsApp</button></div>`;

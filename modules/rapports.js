@@ -253,7 +253,7 @@ async function renderControle(){
     const { error } = await sb.rpc('set_fraud_rules', { p_org: S.org, p_rules: { enabled: $('fOn').checked, discount_count: +$('fDc').value, discount_days: +$('fDd').value, gap_count: +$('fGc').value, gap_days: +$('fGd').value, room_without_booking: $('fRm').checked } });
     if (error) return toast(errMsg(error), true); toast('Alertes antifraude enregistrées.'); renderControle(); };
 }
-const MODULE_GROUPS = [['Hébergement', ['planning','clients','inventaire','menage']], ['Argent', ['depenses','factures']], ...(RESTO_ACTIF ? [['Restaurant & Bar', ['resto']]] : []), ['Pilotage', ['rapports','controle']], ['Organisation', ['pointage','notifs','multi','equipe']]];
+const MODULE_GROUPS = [['Hébergement', ['planning','clients','inventaire','menage']], ['Argent', ['depenses','factures']], ...(RESTO_ACTIF ? [['Restaurant & Bar', ['resto']]] : []), ['Pilotage', ['rapports','controle']], ['Organisation', ['pointage','notifs','multi','equipe']]].map(([t, l]) => [t, l.filter(k => !masque(k))]);
 const MODULE_HELP = { planning: 'Vue calendrier des chambres', clients: 'Fichier clients et historique', resto: 'Caisse restaurant/bar, produits et stock', depenses: 'Charges fixes, opérationnelles, budget', factures: 'Factures numérotées', rapports: 'Rapports financiers et exports', mapage: 'Page publique et réservation en ligne', controle: 'Alertes et journal des actions', inventaire: 'Draps, serviettes, savons, entretien, minibar', pointage: 'Arrivées et départs du personnel, heures du mois', menage: 'Statuts « à nettoyer » et rappels de ménage', notifs: 'La cloche et les alertes en direct', multi: 'Sélecteur d’établissement (si vous en avez plusieurs)', equipe: 'Comptes du personnel et invitations' };
 function askContacts(et){
   modal(`<h2 style="font-size:20px;margin-bottom:4px">Complétez vos coordonnées</h2><p class="muted" style="margin:0 0 12px;font-size:14px">Le téléphone et WhatsApp permettent à Nuittea et à vos clients de vous joindre.</p>
@@ -275,7 +275,7 @@ function openModules(){
   if (!owner) return;
   document.querySelectorAll('[data-grp]').forEach(g => g.onchange = () => g.dataset.grp.split(',').forEach(k => { document.querySelector(`[data-mod="${k}"]`).checked = g.checked; }));
   $('modSave').onclick = async () => { const list = [...document.querySelectorAll('[data-mod]')].filter(c => c.checked).map(c => c.dataset.mod);
-    const val = list;
+    const val = [...list, ...(S.modules || []).filter(masque)]; // les fonctions masquées gardent leur réglage
     const { error } = await sb.from('organizations').update({ enabled_modules: val }).eq('id', S.org); if (error) return toast(errMsg(error), true);
     S.modules = val; closeModal(); applyRoleNav(); syncTabbar(); toast('Menu mis à jour.'); if (!allowed(S.view)) go('dashboard'); };
 }

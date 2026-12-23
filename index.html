@@ -11,9 +11,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nuittea Manager">
 <title>Nuittea Manager – Gestion hôtelière</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://kuuyhtvdnoqyikrcbpot.supabase.co wss://kuuyhtvdnoqyikrcbpot.supabase.co https://challenges.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@500;700;800&family=Sora:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="vendor/supabase-2.45.4.js"></script>
 <style>
 :root{--bg:#F3EBDD;--card:#FBF6EE;--ink:#2B1E16;--muted:#6E5A4A;--line:#E5D8C3;--green:#B4532A;--green-d:#8E3D1C;--green-l:#F7D9C4;--ok:#2F5A1E;--ok-l:#E6EEDC;--gold:#8C6A1E;--gold-l:#F2DCA8;--red:#8E2B2B;--red-l:#F2CFCF;--amber:#7A3216;--amber-l:#F7D9C4;--blue:#2E4C6E;--blue-l:#E3EAF1;--nav:#FBF6EE;--display:"Bricolage Grotesque",system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -1129,7 +1130,7 @@ if (window.HorusApp && window.HorusApp.postMessage) {
 }
 /* ---------- Mise à jour de l'application sans réinstaller ni perdre la connexion ---------- */
 const plur = (n, one, many) => `${Number(n) || 0} ${Math.abs(Number(n) || 0) >= 2 ? many : one}`;
-const APP_VERSION = '2026.11.14-54';
+const APP_VERSION = '2026.12.23-55';
 async function refreshApp(){
   toast('Actualisation…');
   try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) { await reg.update(); if (reg.waiting) reg.waiting.postMessage('skipWaiting'); } } catch (_) {}
@@ -1201,6 +1202,19 @@ function installBanner(){
   const close = (later) => { if (later) try { localStorage.setItem('hh_inst_later', String(Date.now())); } catch (_) {} b.remove(); };
   $('instNo').onclick = () => close(true);
   $('instGo').onclick = () => { close(false); installApp(); };
+}
+
+/* Proposition d'activer les notifications (une fois connecté, sur un appareil qui les accepte) */
+async function notifBanner(){
+  if (!('Notification' in window) || !('PushManager' in window) || Notification.permission !== 'default' || $('instBar') || $('ntBar') || !can(['owner','admin','manager','receptionist'])) return;
+  try { if (Date.now() - (+localStorage.getItem('hh_notif_later') || 0) < 14 * 864e5) return; } catch (_) {}
+  if (await pushSub()) return;
+  const b = document.createElement('div'); b.id = 'ntBar'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Activer les notifications');
+  b.innerHTML = '<div style="flex:1;min-width:0"><b style="display:block;font-size:14px">Soyez prévenu à chaque réservation</b><span style="font-size:12.5px;opacity:.8">Recevez les réservations et les paiements sur cet appareil.</span></div><button type="button" class="primary" id="ntGo" style="min-height:44px;padding:0 14px;flex:none">Activer</button><button type="button" id="ntNo" style="min-height:44px;min-width:44px;flex:none" aria-label="Plus tard">✕</button>';
+  b.style.cssText = 'position:fixed;left:10px;right:10px;max-width:520px;margin:0 auto;bottom:calc(78px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:var(--card,#fff);color:var(--ink,#13212C);box-shadow:0 12px 40px -10px rgba(0,0,0,.35);border:1px solid var(--line,#E3E8EC)';
+  document.body.appendChild(b);
+  $('ntNo').onclick = () => { try { localStorage.setItem('hh_notif_later', String(Date.now())); } catch (_) {} b.remove(); };
+  $('ntGo').onclick = () => { b.remove(); openPushSettings(); };
 }
 
 /* ---------- Notifications ---------- */
@@ -1823,7 +1837,7 @@ async function boot(){
   try { localStorage.removeItem('hh_space'); } catch (_) {}
   setTimeout(() => preloadViews(), 6000);
   if (S.member.must_change_password) forcePinChange();
-  else setTimeout(installBanner, 2500);
+  else { setTimeout(installBanner, 2500); setTimeout(notifBanner, 6000); }
 }
 function enterAdminOnly(){
   document.body.classList.add('adminonly');
@@ -2025,11 +2039,24 @@ function openAccount(){
   const u = (S.session && S.session.user) || {}, own = can(['owner','admin']);
   const it = (k, t, d) => `<button type="button" class="st-it" data-ac="${k}"><span class="st-t">${t}${d ? `<span class="st-d">${d}</span>` : ''}</span><span class="st-ch" aria-hidden="true">›</span></button>`;
   modal(`<div class="row" style="gap:12px;flex-wrap:nowrap;margin-bottom:14px">${accAvatar(48)}<div style="min-width:0"><h2 style="font-size:20px;margin:0;overflow:hidden;text-overflow:ellipsis">${esc(accName())}</h2><div class="muted" style="font-size:13px">${esc(ROLE_LABEL && S.member ? (ROLE_LABEL[S.member.role] || '') : '')}${u.email && !(u.user_metadata || {}).staff ? ' · ' + esc(u.email) : ''}</div></div></div>
-    <div class="st-l">${it('pwd', (u.user_metadata || {}).staff ? 'Changer mon code' : 'Changer mon mot de passe')}${it('notif', 'Notifications', 'Réservations, paiements, alertes')}${it('lang', 'Langue / Language')}${it('theme', 'Thème de l’application')}${own ? it('sub', 'Mon abonnement') : ''}${it('set', 'Tous les réglages')}${it('refresh', 'Actualiser l’application')}</div>
+    <div class="st-l">${it('pwd', (u.user_metadata || {}).staff ? 'Changer mon code' : 'Changer mon mot de passe')}${it('notif', 'Notifications', 'Réservations, paiements, alertes')}${it('lang', 'Langue / Language')}${it('theme', 'Thème de l’application')}${own ? it('sub', 'Mon abonnement') : ''}${it('set', 'Tous les réglages')}${it('refresh', 'Actualiser l’application')}${(u.user_metadata || {}).staff ? '' : it('del', 'Supprimer mon compte')}</div>
     <button type="button" class="st-out" data-ac="out">Se déconnecter</button>`);
   $('modalBody').style.maxWidth = '460px';
-  const A = { notif: () => openPushSettings(), pwd: () => $('navPwd').click(), lang: () => openLang(), theme: () => $('navTheme').click(), sub: () => go('abonnement'), set: () => openSettings(), refresh: () => refreshApp(), out: () => doLogout() };
-  document.querySelectorAll('#modalBody [data-ac]').forEach(b => b.onclick = () => { const k = b.dataset.ac; if (!['lang', 'theme', 'set', 'pwd', 'notif'].includes(k)) closeModal(); A[k](); });
+  const A = { notif: () => openPushSettings(), pwd: () => $('navPwd').click(), lang: () => openLang(), theme: () => $('navTheme').click(), sub: () => go('abonnement'), set: () => openSettings(), refresh: () => refreshApp(), del: () => openDeleteAccount(), out: () => doLogout() };
+  document.querySelectorAll('#modalBody [data-ac]').forEach(b => b.onclick = () => { const k = b.dataset.ac; if (!['lang', 'theme', 'set', 'pwd', 'notif', 'del'].includes(k)) closeModal(); A[k](); });
+}
+/* Suppression du compte : demande traitée par l'équipe Nuittea sous 30 jours, annulable d'ici là */
+async function openDeleteAccount(){
+  modal('<h2 style="margin:0 0 10px">Supprimer mon compte</h2><p class="muted">Chargement…</p>'); $('modalBody').style.maxWidth = '460px';
+  const { data: d, error } = await sb.rpc('my_account_deletion'); if (!$('modalBody')) return;
+  if (error) return modal(`<h2 style="margin:0 0 10px">Supprimer mon compte</h2><p>${esc(errMsg(error))}</p>`);
+  const own = S.member && S.member.role === 'owner';
+  modal(d ? `<h2 style="margin:0 0 10px">Suppression demandée</h2><p>Votre compte sera supprimé au plus tard le <strong>${esc(new Date(d.due + 'T12:00:00').toLocaleDateString('fr-FR'))}</strong>. Vous pouvez encore changer d’avis.</p><button type="button" class="primary" id="dlC" style="width:100%">Annuler ma demande</button>`
+    : `<h2 style="margin:0 0 10px">Supprimer mon compte</h2><p>Votre accès et vos données personnelles seront supprimés sous 30 jours.</p>${own ? '<p><strong>Vous êtes propriétaire :</strong> l’accès de votre équipe et la publication sur Nuittea.com prendront fin aussi. Exportez vos données avant de confirmer.</p>' : ''}<p class="muted" style="font-size:13px">Les écritures de caisse et les factures sont conservées le temps exigé par la loi.</p><label for="dlT">Pour confirmer, écrivez SUPPRIMER</label><input id="dlT" autocomplete="off" autocapitalize="characters"><button type="button" class="danger" id="dlG" style="width:100%;margin-top:10px" disabled>Demander la suppression</button>`);
+  $('modalBody').style.maxWidth = '460px';
+  if ($('dlT')) $('dlT').oninput = () => { $('dlG').disabled = $('dlT').value.trim().toUpperCase() !== 'SUPPRIMER'; };
+  if ($('dlG')) $('dlG').onclick = async () => { $('dlG').disabled = true; const { error: e } = await sb.rpc('request_account_deletion', { p_reason: null, p_app: 'manager' }); if (e) { $('dlG').disabled = false; return toast(errMsg(e), true); } toast('Demande enregistrée.'); openDeleteAccount(); };
+  if ($('dlC')) $('dlC').onclick = async () => { const { error: e } = await sb.rpc('cancel_account_deletion'); if (e) return toast(errMsg(e), true); toast('Demande annulée. Votre compte est conservé.'); closeModal(); };
 }
 document.querySelectorAll('#tabbar [data-tab]').forEach(b => b.onclick = () => openTab(b.dataset.tab));
 
@@ -8133,8 +8160,8 @@ let LEAFLET = null;
 function loadLeaflet(){
   if (LEAFLET) return LEAFLET;
   LEAFLET = new Promise((res, rej) => {
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
-    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = () => res(window.L); js.onerror = () => { LEAFLET = null; rej(new Error('Carte indisponible')); }; document.head.appendChild(js);
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'vendor/leaflet/leaflet.js'; js.onload = () => res(window.L); js.onerror = () => { LEAFLET = null; rej(new Error('Carte indisponible')); }; document.head.appendChild(js);
   });
   return LEAFLET;
 }

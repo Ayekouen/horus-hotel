@@ -67,9 +67,9 @@ async function openGroup(gid, refresh){
     <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;text-align:center"><div class="card" style="padding:10px"><div class="muted" style="font-size:12px">Total</div><strong>${money(tot)}</strong></div><div class="card" style="padding:10px"><div class="muted" style="font-size:12px">Payé</div><strong style="color:var(--ok)">${money(paid)}</strong></div><div class="card" style="padding:10px"><div class="muted" style="font-size:12px">Solde</div><strong style="color:${bal > 0 ? 'var(--amber)' : 'var(--ok)'}">${money(bal)}</strong></div></div>
     <div style="max-height:260px;overflow-y:auto;margin-bottom:12px">${R.map(r => `<button type="button" data-gopen="${r.id}" class="row" style="width:100%;border:0;border-bottom:1px dashed var(--line);background:none;padding:8px 2px;font:inherit;text-align:left;cursor:pointer;flex-wrap:nowrap;gap:10px;color:inherit"><strong style="min-width:56px">Ch. ${esc(r.room_number)}</strong><span style="flex:1" class="muted">${dfr(r.check_in)} → ${dfr(r.check_out)} · ${money(gtot(r))}</span><span class="pill ${RSTCLS[r.status]}">${RSTATUS[r.status]}</span></button>`).join('') || '<p class="muted">Aucune chambre active.</p>'}</div>
     <div class="row" style="gap:8px;flex-wrap:wrap">
-      ${mgr && toIn.length ? `<button class="primary" id="gpIn">Check-in du groupe (${toIn.length})</button>` : ''}
+      ${mgr && toIn.length ? `<button class="primary" id="gpIn">Accueillir le groupe (${toIn.length})</button>` : ''}
       ${mgr && bal > 0 && g.billing === 'shared' ? `<button class="primary" id="gpPay">Encaisser ${money(bal)}</button>` : ''}
-      ${mgr && toOut.length ? `<button id="gpOut">Check-out du groupe (${toOut.length})</button>` : ''}
+      ${mgr && toOut.length ? `<button id="gpOut">Départ du groupe (${toOut.length})</button>` : ''}
       ${R.length ? '<button class="ghost" id="gpWa">Reçus par WhatsApp</button>' : ''}
       <button class="ghost" data-close>Fermer</button></div>`);
   const again = () => { refresh && refresh(); openGroup(gid, refresh); };
@@ -215,8 +215,8 @@ async function openResaCore(id, refresh, focusCheckout){
       <button class="primary">Encaisser</button></form>` : ''}
     <div class="row">
       ${r.status === 'pending' ? `<button class="primary" id="aConfirm">Confirmer la demande</button>` : ''}
-      ${['pending','confirmed'].includes(r.status) ? `<button class="${r.status === 'pending' ? '' : 'primary'}" id="aIn">Check-in</button>` : ''}
-      ${r.status === 'checked_in' ? `<button class="primary" id="aOut">Check-out</button>` : ''}
+      ${['pending','confirmed'].includes(r.status) ? `<button class="${r.status === 'pending' ? '' : 'primary'}" id="aIn">Accueillir</button>` : ''}
+      ${r.status === 'checked_in' ? `<button class="primary" id="aOut">Enregistrer le départ</button>` : ''}
       ${r.status !== 'cancelled' ? `<button id="aInv">Facture</button>` : ''}
       ${r.status !== 'cancelled' ? `<button class="ghost" id="aRcWa">Reçu par WhatsApp</button>` : ''}
       ${active ? `<button class="ghost" id="aEdit">Modifier / prolonger</button>` : ''}

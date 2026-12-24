@@ -3,10 +3,9 @@ const POS_OPS = [['wave', 'Wave'], ['orange_money', 'Orange'], ['mtn_money', 'MT
 const UNITS = ['unité', 'bouteille', 'canette', 'verre', 'plat', 'portion', 'kg', 'litre', 'paquet'];
 const PROD_CATS = { restaurant: ['Entrées', 'Plats', 'Grillades', 'Accompagnements', 'Desserts', 'Petit-déjeuner'], bar: ['Bières', 'Sucreries', 'Eaux', 'Vins', 'Spiritueux', 'Cocktails', 'Cafés & thés'] };
 async function uploadProductPhoto(file){
-  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Format accepté : JPEG, PNG ou WebP.');
-  if (file.size > 3 * 1024 * 1024) throw new Error('Image trop lourde (3 Mo maximum).');
+  file = await shrinkPhoto(file);
   const path = `${S.org}/${S.est}/products/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${file.type.split('/')[1]}`;
-  const { error } = await sb.storage.from('public-media').upload(path, file, { contentType: file.type });
+  const { error } = await sb.storage.from('public-media').upload(path, file, { contentType: file.type, cacheControl: '31536000' });
   if (error) throw error;
   return sb.storage.from('public-media').getPublicUrl(path).data.publicUrl;
 }

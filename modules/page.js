@@ -240,10 +240,9 @@ async function renderMaPage(){
   $('autoConf').onchange = () => save({ public_auto_confirm: $('autoConf').checked }, 'Réglage enregistré.');
   if ($('depReq')) { $('depReq').onchange = () => save({ online_deposit_required: $('depReq').checked }, $('depReq').checked ? 'Acompte en ligne désormais obligatoire.' : 'Acompte en ligne facultatif.'); $('depH').onchange = () => save({ online_deposit_hours: +$('depH').value }, 'Délai enregistré.'); $('depP').onchange = () => save({ online_deposit_pct: +$('depP').value }, 'Montant de l’acompte enregistré.'); }
   const upload = async (file) => {
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Format accepté : JPEG, PNG ou WebP.');
-    if (file.size > 3 * 1024 * 1024) throw new Error('Image trop lourde (3 Mo maximum).');
+    file = await shrinkPhoto(file);
     const path = `${S.org}/${e.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${file.type.split('/')[1]}`;
-    const { error: up } = await sb.storage.from('public-media').upload(path, file, { contentType: file.type, upsert: false });
+    const { error: up } = await sb.storage.from('public-media').upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
     if (up) throw up;
     return sb.storage.from('public-media').getPublicUrl(path).data.publicUrl;
   };

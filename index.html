@@ -13,7 +13,6 @@
 <title>Nuittea Manager – Gestion hôtelière</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://kuuyhtvdnoqyikrcbpot.supabase.co wss://kuuyhtvdnoqyikrcbpot.supabase.co https://challenges.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="preconnect" href="https://kuuyhtvdnoqyikrcbpot.supabase.co" crossorigin>
-<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F}</style>
 <script src="vendor/supabase-2.45.4.js"></script>
@@ -2870,11 +2869,27 @@ function nextFreeNumbers(mk, count, from){ const taken = new Set((S.rooms || [])
 function defaultMask(){ const rs = (S.rooms || []).filter(r => /\d/.test(r.number)); if (!rs.length) return 'CH-01'; const f = rs.slice().sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || '')))[0]; const mk = roomMask(f.number); return fmtRoom(mk, 1); }
 const BEDS = { simple:'Lit simple', double:'Lit double', queen:'Grand lit (160)', king:'Très grand lit (180+)', jumeaux:'Deux lits', familial:'Familial' };
 const natSort = (a, b) => String(a.number).localeCompare(String(b.number), 'fr', { numeric: true });
-async function uploadRoomPhoto(file, roomKey){
+/* Photo réduite sur l'appareil avant l'envoi (1600 points au plus) : envoi plus court, et page plus rapide pour les clients. */
+async function shrinkPhoto(file){
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Format accepté : JPEG, PNG ou WebP.');
-  if (file.size > 3 * 1024 * 1024) throw new Error('Image trop lourde (3 Mo maximum).');
+  if (file.size > 20 * 1024 * 1024) throw new Error('Image trop lourde (20 Mo maximum).');
+  let out = file;
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    if (k < 1 || file.size > 250 * 1024) {
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const enc = (t) => new Promise(ok => c.toBlob(ok, t, 0.8));
+      let b = await enc('image/webp'); if ((!b || b.type !== 'image/webp') && file.type === 'image/jpeg') b = await enc('image/jpeg');
+      if (b && b.size < file.size) out = b;
+    }
+  } catch (_) { /* appareil ancien : photo d'origine */ }
+  if (out.size > 3 * 1024 * 1024) throw new Error('Image trop lourde (3 Mo maximum).');
+  return out;
+}
+async function uploadRoomPhoto(file, roomKey){
+  file = await shrinkPhoto(file);
   const path = `${S.org}/${S.est}/rooms/${roomKey}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${file.type.split('/')[1]}`;
-  const { error } = await sb.storage.from('public-media').upload(path, file, { contentType: file.type });
+  const { error } = await sb.storage.from('public-media').upload(path, file, { contentType: file.type, cacheControl: '31536000' });
   if (error) throw error;
   return sb.storage.from('public-media').getPublicUrl(path).data.publicUrl;
 }

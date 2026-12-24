@@ -12,8 +12,10 @@
 <meta name="apple-mobile-web-app-title" content="Nuittea Manager">
 <title>Nuittea Manager – Gestion hôtelière</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://kuuyhtvdnoqyikrcbpot.supabase.co wss://kuuyhtvdnoqyikrcbpot.supabase.co https://challenges.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@500;700;800&family=Sora:wght@600;700;800&family=Work+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="preconnect" href="https://kuuyhtvdnoqyikrcbpot.supabase.co" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F}</style>
 <script src="vendor/supabase-2.45.4.js"></script>
 <style>
 :root{--bg:#F3EBDD;--card:#FBF6EE;--ink:#2B1E16;--muted:#6E5A4A;--line:#E5D8C3;--green:#B4532A;--green-d:#8E3D1C;--green-l:#F7D9C4;--ok:#2F5A1E;--ok-l:#E6EEDC;--gold:#8C6A1E;--gold-l:#F2DCA8;--red:#8E2B2B;--red-l:#F2CFCF;--amber:#7A3216;--amber-l:#F7D9C4;--blue:#2E4C6E;--blue-l:#E3EAF1;--nav:#FBF6EE;--display:"Bricolage Grotesque",system-ui,sans-serif}
@@ -1275,7 +1277,7 @@ const BG = { view: null, reqs: new Map(), until: 0, busy: false, dirty: false, f
   root(){ return $('v-' + S.view); },
   /* Quelqu'un est-il en train d'utiliser l'écran ? */
   inUse(){
-    if (!$('modal').classList.contains('hidden') || Date.now() - LAST_ACT < 5000) return true;
+    if (!$('modal').classList.contains('hidden') || (LAST_ACT !== LAST_ACT0 && Date.now() - LAST_ACT < 5000)) return true;
     const a = document.activeElement; if (a && a.matches && a.matches('input,textarea,select,[contenteditable="true"]')) return true;
     if (String(getSelection() || '')) return true;
     if (document.querySelector('.is-busy,[aria-busy="true"]')) return true;
@@ -1288,7 +1290,7 @@ const BG = { view: null, reqs: new Map(), until: 0, busy: false, dirty: false, f
     if (BG.busy || !S.org || !navigator.onLine || document.hidden || !BG.reqs.size) return;
     BG.busy = true; const v = S.view;
     try {
-      const { data } = await sb.auth.getSession(); const tok = data && data.session && data.session.access_token; if (!tok) return;
+      if (QUICK.sess) await QUICK.token(); const { data } = await sb.auth.getSession(); const tok = data && data.session && data.session.access_token; if (!tok) return;
       const cc = await caches.open(DATA_CACHE); let changed = false;
       for (const { url, init } of [...BG.reqs.values()]) {
         if (S.view !== v) return;
@@ -1321,26 +1323,93 @@ const BG = { view: null, reqs: new Map(), until: 0, busy: false, dirty: false, f
 setInterval(() => BG.check(), BG.every); setInterval(() => BG.paint(), 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => BG.check(), 1200); });
 ['input','change'].forEach(ev => document.addEventListener(ev, (e) => { const t = e.target; if (t && t.matches && t.matches('input,textarea,select')) { if (t.value === '' && t.type !== 'checkbox') delete t.dataset.bgt; else t.dataset.bgt = '1'; } }, true));
+/* ---------- Ouverture rapide ----------
+   1. Une seule lecture (app_start) répond aux demandes de l'ouverture, au lieu d'une dizaine à la suite. Si elle manque ou échoue, chaque demande repart normalement.
+   2. À partir de la deuxième ouverture, le dernier écran connu s'affiche tout de suite, puis les données du serveur le remplacent. Les droits restent contrôlés par le serveur. */
+const DAY_MS = 864e5;
+const QUICK = { sess: null, real: null, on: false, pend: 0,
+  raw(){ try { const k = 'sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token'; const j = JSON.parse(authStore.getItem(k) || 'null'); return j && j.user && j.user.id && j.refresh_token ? j : null; } catch (_) { return null; } },
+  key: (uid) => 'hh_start_' + uid,
+  read(uid){ try { const c = JSON.parse(localStorage.getItem(QUICK.key(uid)) || 'null'); return c && c.v === APP_VERSION && Date.now() - c.at < DAY_MS && c.d.legal.length && c.d.member.length ? c : null; } catch (_) { return null; } },
+  save(uid, d){ try { localStorage.setItem(QUICK.key(uid), JSON.stringify({ v: APP_VERSION, at: Date.now(), d })); } catch (_) {} },
+  forget(){ try { Object.keys(localStorage).filter(k => k.startsWith('hh_start_')).forEach(k => localStorage.removeItem(k)); } catch (_) {} },
+  /* La vraie session (renouvelée si besoin) : attendue par chaque demande envoyée au serveur, jamais par l'affichage. */
+  token(){
+    if (!QUICK.real) QUICK.real = QUICK.get().then(({ data, error }) => {
+      const s = data && data.session;
+      if (s) { S.session = s; QUICK.sess = null; return s.access_token; }
+      if (error && !(error.status >= 400 && error.status < 500)) { QUICK.real = null; throw new TypeError('Failed to fetch'); } // réseau absent : on garde l'affichage et on réessaiera
+      QUICK.sess = null; QUICK.forget(); setTimeout(boot, 0); throw new TypeError('Failed to fetch');
+    });
+    return QUICK.real;
+  } };
+const START = { seed: null, from: 0, used: new Set(), cached: null,
+  /* À quelle partie de la lecture groupée correspond cette demande ? */
+  part(url, method, body){
+    const p = url.split('/rest/v1/')[1] || '';
+    if (method === 'HEAD') return p.startsWith('owner_alerts?select=id&') ? 'alertes' : null;
+    if (method === 'POST') return p.startsWith('rpc/is_platform_admin') ? 'admin' : p.startsWith('rpc/staff_can') && /"dashboard"/.test(body || '') ? 'staff' : p.startsWith('rpc/get_subscription_overview') ? 'overview' : p.startsWith('rpc/my_overrides') ? 'overrides' : p.startsWith('rpc/my_announcements') ? 'annonces' : null;
+    if (method !== 'GET') return null;
+    return p.startsWith('legal_acceptances?select=id&') ? 'legal' : p.startsWith('organization_members?select=id%2Corganization_id%2Crole%2Cusername') ? 'member' : p.startsWith('plans?select=*&is_active=eq.true&is_public') ? 'plans' : p.startsWith('payment_providers?select=code') ? 'providers'
+      : p.startsWith('organizations?select=display_currency%2Cenabled_modules&') ? 'org' : p.startsWith('organizations?select=is_test%2Cname&') ? 'orgtest' : p.startsWith('establishments?select=id%2Cproperty_type%2Cpublic_phone') ? 'est1' : p.startsWith('establishments?select=id%2Cname%2Ccity%2Cproperty_type%2Caddress') ? 'ests' : p.startsWith('rooms?select=id%2Cnumber%2Croom_type%2Cbase_rate') ? 'rooms' : null;
+  },
+  async answer(url, method, body){
+    if (!START.seed || Date.now() > START.from) return null;
+    const k = START.part(url, method, body); if (!k || (START.used.has(k) && k !== 'alertes')) return null;
+    START.used.add(k); // chaque partie ne sert qu'une fois : les lectures suivantes vont au serveur
+    const s = await START.seed; if (!s || !(k in s.d)) return null;
+    const h = { 'content-type': 'application/json', 'x-horus-cached-at': new Date(s.at).toISOString() };
+    if (k === 'alertes') return new Response(null, { status: 200, headers: { ...h, 'content-range': '*/' + (s.d[k] || 0) } });
+    return new Response(JSON.stringify(s.d[k]), { status: 200, headers: h });
+  },
+  async load(){
+    const u = QUICK.raw(); if (!u) return null;
+    const tok = await QUICK.token(), uid = u.user.id;
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/app_start', { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_legal: LEGAL_VERSION }) });
+    if (!r.ok) return null; const d = await r.json(); if (!d || !d.member) return null;
+    QUICK.save(uid, d); return { d, at: Date.now() };
+  },
+  /* Ce qui change l'interface : rôle, droits, abonnement, modules. */
+  sign(d){ const o = { ...(d.overview || {}) }; delete o.days_remaining; delete o.usage; return JSON.stringify([d.member, d.admin, d.staff, o, d.overrides, d.org, d.est1, d.plans, d.providers, d.legal.length]); },
+  begin(){
+    START.used.clear(); START.from = Date.now() + 15000; START.seed = null; QUICK.on = false; SLOW.ms = 3000;
+    const u = QUICK.raw(); if (!u || RECOVERY.pending || /access_token|code=|error=/.test(location.hash + location.search)) return;
+    QUICK.real = null; const c = START.cached === null && QUICK.read(u.user.id); START.cached = c || false;
+    const net = START.load().catch(() => null);
+    if (!c) { START.seed = net; return; }
+    QUICK.sess = u; QUICK.on = true; SLOW.ms = 0; START.seed = Promise.resolve(c); setTimeout(() => { SLOW.ms = 3000; }, 5000);
+    net.then((s) => {
+      if (!s) return;
+      if (!s.d.member.length || s.d.member[0].organization_id !== c.d.member[0].organization_id) return boot(); // compte suspendu ou changé
+      if (START.sign(s.d) !== START.sign(c.d)) { const again = () => BG.inUse() ? setTimeout(again, 1500) : boot(); return again(); }
+      BG.check();
+    });
+  } };
 async function hhFetch(input, init = {}){
   const url = typeof input === 'string' ? input : input.url, method = String(init.method || (input && input.method) || 'GET').toUpperCase();
   const rest = url.includes('/rest/v1/'), cacheable = rest && 'caches' in window && (method === 'GET' || (method === 'POST' && READ_RPC.test(url)));
+  if (rest) { const a = await START.answer(url, method, init.body); if (a) { if (cacheable && S.view === BG.view) BG.note(url, { method, body: init.body, headers: init.headers }); return a; } }
   if (cacheable) {
     BG.note(url, { method, body: init.body, headers: init.headers });
     if (BG.fromCache) { try { const m = await (await caches.open(DATA_CACHE)).match(await dataKey(url, method === 'POST' ? init.body : '')); if (m && Date.now() - new Date(m.headers.get('x-horus-cached-at')) < 180000) return m; } catch (_) {} }
   }
   NET.n++; netBarSet();
   const fresh = () => { if (NET.cachedAt) { NET.cachedAt = null; if (typeof offBar === 'function') setTimeout(offBar, 0); } };
-  const store = async (r) => { if (cacheable && r.ok) { const k = await dataKey(url, method === 'POST' ? init.body : ''); const c = r.clone(); const h = new Headers(c.headers); h.set('x-horus-cached-at', new Date().toISOString()); c.blob().then(b => caches.open(DATA_CACHE).then(cc => cc.put(k, new Response(b, { status: c.status, headers: h })))).catch(() => {}); } return r; };
+  const store = async (r) => { if (cacheable && r.ok) { const k = await dataKey(url, method === 'POST' ? init.body : ''); const c = r.clone(); const h = new Headers(c.headers); h.set('x-horus-cached-at', new Date().toISOString()); r._put = c.blob().then(b => caches.open(DATA_CACHE).then(cc => cc.put(k, new Response(b, { status: c.status, headers: h })))).catch(() => {}); } return r; };
+  const send = () => QUICK.sess && url.startsWith(SUPABASE_URL) && !url.includes('/auth/v1/') ? QUICK.token().then(t => { const h = new Headers(init.headers || {}); h.set('Authorization', 'Bearer ' + t); return fetch(input, { ...init, headers: h }); }) : fetch(input, init);
   try {
-    const net = fetch(input, init).then(store);
+    const net = send().then(store);
     // Connexion lente : au-delà de 3 s, on affiche les dernières données enregistrées ; la réponse réseau met ensuite l'écran à jour.
     if (cacheable) {
       const slow = new Promise(res => setTimeout(() => res('slow'), SLOW.ms));
       const first = await Promise.race([net.then(r => ({ r }), e => ({ e })), slow]);
       if (first === 'slow') {
         const m = await (await caches.open(DATA_CACHE)).match(await dataKey(url, method === 'POST' ? init.body : '')).catch(() => null);
-        if (m) { NET.cachedAt = m.headers.get('x-horus-cached-at'); if (typeof offBar === 'function') setTimeout(offBar, 0);
-          const v = S.view; net.then((r) => { if (r.ok) { fresh(); if (S.view === v && !S._pre) BG.dirty = true; } }).catch(() => {}); return m; }
+        const quick = SLOW.ms === 0;
+        if (m && !(quick && Date.now() - new Date(m.headers.get('x-horus-cached-at')) > DAY_MS)) { NET.cachedAt = m.headers.get('x-horus-cached-at'); if (typeof offBar === 'function') setTimeout(offBar, 0);
+          const v = S.view, was = quick ? m.clone().text() : null; QUICK.pend++;
+          net.then(async (r) => { if (!r.ok) return; const now = quick ? r.clone().text() : null; await r._put; if (S.view === v && !S._pre && (!quick || (await was) !== (await now))) BG.dirty = true; fresh(); syncPill(); })
+            .catch(() => {}).finally(() => { if (!--QUICK.pend && BG.dirty) setTimeout(() => BG.paint(), 60); }); return m; }
         const r2 = await net; fresh(); return r2;
       }
       if (first.e) throw first.e;
@@ -1354,6 +1423,8 @@ async function hhFetch(input, init = {}){
 }
 async function clearDataCache(){ try { await caches.delete(DATA_CACHE); } catch (_) {} }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: hhFetch }, auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: authStore } });
+QUICK.get = sb.auth.getSession.bind(sb.auth);
+sb.auth.getSession = () => QUICK.sess ? Promise.resolve({ data: { session: QUICK.sess }, error: null }) : QUICK.get();
 
 const S = { session:null, member:null, org:null, overview:null, plans:[], providers:[], isAdmin:false, cycle:'monthly', view:(() => { try { return localStorage.getItem('hh_last_view') || 'dashboard'; } catch (_) { return 'dashboard'; } })(), signup:false, est:null, ests:[], rooms:[] };
 /* Restaurant & Bar retiré de l'offre (code conservé, réactivable en passant RESTO_ACTIF à true). */
@@ -1533,7 +1604,7 @@ if (window.HorusApp && window.HorusApp.postMessage) {
 }
 /* ---------- Mise à jour de l'application sans réinstaller ni perdre la connexion ---------- */
 const plur = (n, one, many) => `${Number(n) || 0} ${Math.abs(Number(n) || 0) >= 2 ? many : one}`;
-const APP_VERSION = '2026.12.23-63';
+const APP_VERSION = '2026.12.24-64';
 async function refreshApp(){
   toast('Actualisation…');
   try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) { await reg.update(); if (reg.waiting) reg.waiting.postMessage('skipWaiting'); } } catch (_) {}
@@ -1545,8 +1616,8 @@ let updShown = false;
 async function checkUpdate(){
   if (updShown || !navigator.onLine || location.protocol !== 'https:') return;
   try {
-    const t = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
-    const m = t.match(/const APP_VERSION = '([^']+)'/);
+    const t = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : ''); // quelques octets, au lieu de retélécharger toute la page
+    const m = t.match(/"version":\s*"([^"]+)"/);
     if (m && m[1] !== APP_VERSION) {
       updShown = true;
       const d = document.createElement('div');
@@ -1560,7 +1631,7 @@ async function checkUpdate(){
   } catch (_) {}
 }
 /* Mise à jour automatique : appliquée seulement à un moment sans risque (aucune saisie, fenêtre ou opération en cours) */
-let UPD_PENDING = false, LAST_ACT = Date.now();
+let UPD_PENDING = false, LAST_ACT = Date.now(); const LAST_ACT0 = LAST_ACT; // aucune action depuis l'ouverture
 ['pointerdown','keydown','input','scroll','touchstart'].forEach(ev => document.addEventListener(ev, () => { LAST_ACT = Date.now(); }, { passive: true, capture: true }));
 function safeToUpdate(){
   if (!$('modal').classList.contains('hidden')) return false;
@@ -2025,7 +2096,7 @@ $('authForm').addEventListener('submit', async e => {
 async function doLogout(){
   try { sessionStorage.removeItem('hh_skip_space'); } catch (_) {}
   try { delete $('modal').dataset.locked; closeModal(); } catch (_) {}
-  try { await clearDataCache(); } catch (_) {}
+  QUICK.sess = null; QUICK.forget(); try { await clearDataCache(); } catch (_) {}
   try { await Promise.race([sb.auth.signOut({ scope: 'local' }), new Promise(r => setTimeout(r, 2500))]); } catch (_) {}
   try { Object.keys(localStorage).filter(k => k.startsWith('sb-') || k === 'hh_last_view').forEach(k => localStorage.removeItem(k)); } catch (_) {}
   sb.auth.signOut({ scope: 'global' }).catch(() => {});
@@ -2195,6 +2266,7 @@ obRender();
 
 /* ---------- Chargement ---------- */
 const PUBLIC_SLUG = new URLSearchParams(location.search).get('h');
+let BOOT_N = 0;
 async function boot(){
   applyLang();
   const QP = new URLSearchParams(location.search); const LEGAL_Q = QP.get('legal'); if (LEGAL_Q) return renderLegalPage(LEGAL_Q);
@@ -2202,6 +2274,7 @@ async function boot(){
   /* Les établissements n'ont plus de page publique propre : tout passe par Nuittea.com (pages conservées dans le code). */
   if (QP.has('annuaire')) return location.replace('https://nuittea.pages.dev/sejours');
   if (PUBLIC_SLUG) return location.replace('https://nuittea.pages.dev/hotel/' + encodeURIComponent(PUBLIC_SLUG));
+  const my = ++BOOT_N; START.begin(); // une ouverture plus récente remplace celle en cours
   const { data: { session } } = await sb.auth.getSession();
   S.session = session;
   if (!session) { renderAuth(); renderProfiles(); show('auth'); setTimeout(() => { const f = $('email').value ? $('password') : $('email'); if (f) f.focus(); }, 50); return; }
@@ -2211,6 +2284,7 @@ async function boot(){
     sb.from('organization_members').select('id, organization_id, role, username, display_name, must_change_password, access_overrides, organizations(name)').eq('user_id', session.user.id).eq('is_active', true).limit(1),
     sb.rpc('is_platform_admin')
   ]);
+  if (my !== BOOT_N) return;
   S.isAdmin = adm.data === true;
   S.member = mem.data && mem.data[0];
   if (mem.error && isNetErr(mem.error)) { const c = cacheGet('member_' + session.user.id); if (c) { S.member = c; S.offlineBoot = true; } }
@@ -2236,7 +2310,7 @@ async function boot(){
   $('orgLabel').textContent = (S.member.organizations ? S.member.organizations.name : '') + ' · ' + (ROLE_LABEL[S.member.role] || '');
   applyRoleNav();
   show('app');
-  await loadCommon();
+  await loadCommon(); if (my !== BOOT_N) return;
   go(S.offlineBoot && !navigator.onLine && allowed('resto') ? 'resto' : (S._pre || S.view)); // _pre : écran affiché pendant un préchargement
   platformExtras();
   try { localStorage.removeItem('hh_space'); } catch (_) {}
@@ -3175,22 +3249,28 @@ async function renderDashboardCore(){
   const el = $('v-dashboard'); keepOrSkel(el);
   await loadEst();
   const t = today(), t7 = addDays(t, 7);
+  // Toutes les lectures partent ensemble, au lieu de s'attendre
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d1 = new Date(d0.getTime() + 864e5);
+  const evtP = hasF('venues') ? Promise.resolve(sb.from('venue_event_balances').select('id,title,venue_name,starts_at,ends_at,setup_before,status,attendees,total_amount,paid').eq('establishment_id', S.est).in('status', ['option', 'confirmed', 'in_progress', 'request']).lt('starts_at', d1.toISOString()).gt('ends_at', d0.toISOString()).order('starts_at')) : Promise.resolve({ data: [] });
+  const alertP = can(['owner','admin']) ? Promise.resolve(sb.from('owner_alerts').select('id', { count: 'exact', head: true }).eq('organization_id', S.org).is('read_at', null)) : Promise.resolve({ count: 0 });
+  let giveR; const guideP = dashGuide(new Promise(r => { giveR = r; }));
+  const lateP = Promise.all([
+    sb.from('reservation_balances').select('*').eq('establishment_id', S.est).eq('status', 'checked_in').lt('check_out', t).order('check_out').limit(30),
+    sb.from('reservation_balances').select('*').eq('establishment_id', S.est).in('status', ['pending', 'confirmed']).lt('check_in', t).order('check_in').limit(30),
+    can(['owner','admin','manager','receptionist','accountant']) ? sb.from('cash_sessions').select('opened_at').eq('establishment_id', S.est).is('closed_at', null).lt('opened_at', new Date(Math.floor((Date.now() - 864e5) / 36e5) * 36e5).toISOString()).limit(1) : { data: [] }
+  ]);
   const [resas, pay, pend] = await Promise.all([
     sb.from('reservation_balances').select('*').eq('establishment_id', S.est).not('status', 'in', '(cancelled,no_show)').lte('check_in', t7).gte('check_out', t).order('check_in'),
     can(['owner','admin','manager','receptionist','accountant']) ? sb.from('cash_movements').select('amount,kind').eq('establishment_id', S.est).gte('created_at', t + 'T00:00:00') : { data: [] },
     sb.from('reservation_balances').select('id,guest_name,room_number,check_in,check_out,total_amount,created_at').eq('establishment_id', S.est).eq('status', 'pending').order('created_at', { ascending: false }).limit(5)
   ]);
   // À régulariser : départs dépassés, arrivées dépassées, caisse ouverte depuis plus de 24 h
-  const [lateOut, lateIn, oldCash] = await Promise.all([
-    sb.from('reservation_balances').select('*').eq('establishment_id', S.est).eq('status', 'checked_in').lt('check_out', t).order('check_out').limit(30),
-    sb.from('reservation_balances').select('*').eq('establishment_id', S.est).in('status', ['pending', 'confirmed']).lt('check_in', t).order('check_in').limit(30),
-    can(['owner','admin','manager','receptionist','accountant']) ? sb.from('cash_sessions').select('opened_at').eq('establishment_id', S.est).is('closed_at', null).lt('opened_at', new Date(Date.now() - 864e5).toISOString()).limit(1) : { data: [] }
-  ]);
+  const [lateOut, lateIn, oldCash] = await lateP;
   lateOut.count = (lateOut.data || []).length; lateIn.count = (lateIn.data || []).length;
   const oc = (oldCash.data || [])[0];
   let alertCount = 0;
-  if (can(['owner','admin'])) { const { count } = await sb.from('owner_alerts').select('id', { count: 'exact', head: true }).eq('organization_id', S.org).is('read_at', null); alertCount = count || 0; }
-  const R = resas.data || []; keepResas(R, lateIn.data);
+  { const { count } = await alertP; alertCount = count || 0; }
+  const R = resas.data || []; giveR(R); keepResas(R, lateIn.data);
   const arrivals = R.filter(r => r.check_in === t && ['pending','confirmed'].includes(r.status));
   const departures = R.filter(r => r.check_out === t && r.status === 'checked_in');
   // Un client dont le départ est dépassé occupe toujours sa chambre
@@ -3210,7 +3290,7 @@ async function renderDashboardCore(){
   });
   // prévision 7 jours
   const week = [...Array(7)].map((_, i) => { const d = addDays(t, i); const n = R.filter(r => r.check_in <= d && r.check_out > d && r.status !== 'pending').length; const p = R.filter(r => r.check_in <= d && r.check_out > d && r.status === 'pending').length; return { d, n, p, pct: total ? Math.round(n / total * 100) : 0 }; });
-  const guide = await dashGuide(R);
+  const guide = await guideP;
   // « À faire » : une seule liste d'actions, triée par urgence
   const canAct = RECEP(), cashRole = can(['owner','admin','manager','receptionist','accountant']);
   const dueStay = inHouse.filter(r => r.balance > 0 && r.check_out !== t && !(lateOut.data || []).some(x => x.id === r.id));
@@ -3218,7 +3298,7 @@ async function renderDashboardCore(){
   const GMAP = {}; { const ids = [...arrivals, ...departures].map(r => r.id); if (ids.length) { const { data: gm } = await sb.from('reservations').select('id,group_id,reservation_groups(name)').in('id', ids).not('group_id', 'is', null); (gm || []).forEach(x => GMAP[x.id] = { gid: x.group_id, name: (x.reservation_groups || {}).name || 'Groupe' }); } }
   const splitG = (list) => { const by = {}; list.forEach(r => { const g = GMAP[r.id]; if (g) (by[g.gid] = by[g.gid] || { ...g, rs: [] }).rs.push(r); }); const big = Object.values(by).filter(g => g.rs.length >= 2), inBig = new Set(big.flatMap(g => g.rs.map(r => r.id))); return { big, rest: list.filter(r => !inBig.has(r.id)) }; };
   const GA = splitG(arrivals), GD = splitG(departures); S._djGroups = GA.big;
-  let EVT = []; if (hasF('venues')) { const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d1 = new Date(d0.getTime() + 864e5); const { data: ev } = await sb.from('venue_event_balances').select('id,title,venue_name,starts_at,ends_at,setup_before,status,attendees,total_amount,paid').eq('establishment_id', S.est).in('status', ['option', 'confirmed', 'in_progress', 'request']).lt('starts_at', d1.toISOString()).gt('ends_at', d0.toISOString()).order('starts_at'); EVT = ev || []; }
+  const EVT = (await evtP).data || [];
   const due = (r) => r.balance > 0 ? 'reste ' + money(r.balance) : 'tout est payé', nm = (r) => esc(r.guest_name || 'Client');
   const T = (c, r, title, sub, btn, attr) => ({ c, room: r.room_id, n: r.room_number, title, sub, btn, attr, tel: r.guest_phone });
   const tasks = !canAct ? [] : [
@@ -3376,6 +3456,7 @@ async function dashGuide(R){
     can(['owner','admin','manager','accountant']) && hasF('expenses') ? sb.from('expenses').select('label,amount,due_date').eq('establishment_id', S.est).eq('status', 'due').lte('due_date', addDays(t, 7)).order('due_date').limit(3) : { data: [] },
     sb.from('reservations').select('id', { count: 'exact', head: true }).eq('establishment_id', S.est)
   ]);
+  R = await R;
   const hasPhotos = S.rooms.some(r => (r.photos || []).length);
   const steps = [
     ['Établissement créé', true, null],
@@ -5430,9 +5511,9 @@ sb.auth.onAuthStateChange((evt, sess) => { if (PUBLIC_SLUG) return;
   }
   // Retour sur l'application (changement d'onglet, téléphone en veille, minuit…) : Supabase renvoie « SIGNED_IN » pour la même personne.
   // On ne recharge que si l'utilisateur a réellement changé, et on reste sur l'écran en cours.
-  if (evt === 'SIGNED_OUT') { try { localStorage.removeItem('hh_last_view'); } catch (_) {} S.view = 'dashboard'; setTimeout(boot, 0); return; } // différé : attendre boot() ici bloquerait Supabase (session expirée = écran vide)
+  if (evt === 'SIGNED_OUT') { QUICK.sess = null; QUICK.forget(); try { localStorage.removeItem('hh_last_view'); } catch (_) {} S.view = 'dashboard'; setTimeout(boot, 0); return; } // différé : attendre boot() ici bloquerait Supabase (session expirée = écran vide)
   if (evt === 'SIGNED_IN') { const was = S.session && S.session.user && S.session.user.id; if (sess && was === sess.user.id && (S.org || S.isAdmin)) { S.session = sess; return; } setTimeout(boot, 0); }
-  if (evt === 'TOKEN_REFRESHED' && sess) S.session = sess;
+  if (evt === 'TOKEN_REFRESHED' && sess) { S.session = sess; QUICK.sess = null; }
 });
 boot();
 </script>

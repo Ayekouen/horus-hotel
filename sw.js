@@ -1,8 +1,8 @@
 // Horus Hotel : installation et ouverture hors connexion de l'interface (les données restent en ligne)
-const C = 'horus-v153';
+const C = 'horus-v155';
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|fonts\.(googleapis|gstatic)\.com)\//;
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', './manifest.webmanifest', './icon.svg', './vendor/supabase-2.45.4.js', './fonts/inter-latin-wght-normal.woff2']))); });
-self.addEventListener('activate', e => e.waitUntil(self.registration.getNotifications().then(l => l.forEach(n => { if (!(n.tag || '').match(/^(booking|payment|control|stock|cancel|daily|test)/)) n.close(); })).catch(() => {}).then(() => caches.keys()).then(k => Promise.all(k.filter(x => x !== C && x !== 'horus-data-v1').map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(self.registration.getNotifications().then(l => l.forEach(n => { if (!(n.tag || '').match(/^(booking|payment|control|stock|cancel|daily|test|nuittea)/)) n.close(); })).catch(() => {}).then(() => caches.keys()).then(k => Promise.all(k.filter(x => x !== C && x !== 'horus-data-v1').map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
@@ -34,7 +34,7 @@ self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipW
 // Notifications push : affichage et ouverture de la bonne page
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Nuittea Manager', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Nuittea Manager', { body: d.body || '', icon: './icon.svg', badge: './icon.svg', tag: d.tag, data: { url: d.url || './' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Nuittea Manager', { body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', tag: d.tag, data: { url: d.url || './' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

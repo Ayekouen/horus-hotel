@@ -1533,7 +1533,7 @@ if (window.HorusApp && window.HorusApp.postMessage) {
 }
 /* ---------- Mise à jour de l'application sans réinstaller ni perdre la connexion ---------- */
 const plur = (n, one, many) => `${Number(n) || 0} ${Math.abs(Number(n) || 0) >= 2 ? many : one}`;
-const APP_VERSION = '2026.12.23-63';
+const APP_VERSION = '2026.12.25-65';
 async function refreshApp(){
   toast('Actualisation…');
   try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) { await reg.update(); if (reg.waiting) reg.waiting.postMessage('skipWaiting'); } } catch (_) {}
@@ -1674,7 +1674,7 @@ async function openNotifs(){
     <div class="row" style="margin-top:12px"><button class="ghost" data-close>Fermer</button></div>`);
   const markAll = async () => { const s = notifSeen(); NOTIFS.forEach(n => s.add(n.key)); notifSave(s); const ids = NOTIFS.filter(n => n.alertId).map(n => n.alertId); if (ids.length) { await sb.rpc('mark_alerts_read', { p_org: S.org, p_ids: ids }); refreshAlertBadge(); } refreshNotifs(true); };
   const na = $('nAll'); if (na) na.onclick = async () => { await markAll(); openNotifs(); };
-  const np = $('nPerm'); if (np) np.onclick = async () => { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Notifications activées sur cet appareil.' : 'Notifications non autorisées.', r !== 'granted'); openNotifs(); };
+  const np = $('nPerm'); if (np) np.onclick = async () => { await openPushSettings(); const b = $('psOn'); if (b) b.click(); };
   document.querySelectorAll('[data-ni]').forEach(x => x.onclick = () => { const n = NOTIFS[+x.dataset.ni]; const s = notifSeen(); s.add(n.key); notifSave(s); closeModal(); refreshNotifs(true); n.go(); });
 }
 
@@ -2732,7 +2732,29 @@ function openDeepLink(){
 }
 const PUSH_KINDS = [['booking', 'Nouvelles réservations Nuittea.com'], ['payment', 'Paiements en ligne reçus'], ['cancel', 'Annulations par le client'], ['control', 'Alertes de contrôle (propriétaire)'], ['stock', 'Stock bas ou épuisé'], ['daily', 'Rappel du soir (caisse, départs)']];
 const b64u = (s) => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...b].map(c => c.charCodeAt(0))); };
-async function pushSub(){ try { const r = await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch (_) { return null; } }
+/* Chaque étape a une durée limite : certains navigateurs ne répondent jamais à une demande d'autorisation (invite masquée, notifications coupées dans Android). */
+const withLimit = (p, ms, msg) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(msg)), ms))]);
+const getSub = (reg) => withLimit(reg.pushManager.getSubscription(), 6000, 'Le navigateur ne répond pas. Réessayez, ou utilisez Chrome ou Edge.');
+const swReady = () => withLimit(navigator.serviceWorker.ready, 10000, 'L’application n’est pas encore prête. Fermez-la, rouvrez-la, puis réessayez.');
+/* Autorisation : réponse donnée par la promesse, par l'ancienne fonction de rappel ou par un changement de réglage, selon le navigateur. */
+function askPush(){
+  if (Notification.permission !== 'default') return Promise.resolve(Notification.permission);
+  return new Promise((ok) => {
+    let fini = false; const end = (r) => { if (fini) return; fini = true; clearInterval(t); clearTimeout(z); ok(r || Notification.permission); };
+    const t = setInterval(() => { if (Notification.permission !== 'default') end(Notification.permission); }, 500), z = setTimeout(() => end('attente'), 15000);
+    try { const p = Notification.requestPermission(end); if (p && p.then) p.then(end, () => end()); } catch (_) { end(); }
+  });
+}
+/* Où autoriser les notifications, selon le navigateur utilisé. */
+function pushHelp(){
+  const ua = navigator.userAgent, app = /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /EdgA/.test(ua) ? 'Edge' : /Firefox/.test(ua) ? 'Firefox' : 'Chrome';
+  const steps = /Android/.test(ua) ? [`Ouvrez les <strong>Paramètres du téléphone</strong>, puis <strong>Applications</strong>, <strong>${app}</strong>, <strong>Notifications</strong>, et autorisez-les.`,
+      app === 'Samsung Internet' ? 'Dans Samsung Internet, ouvrez le menu en bas à droite, puis <strong>Paramètres</strong> et <strong>Notifications</strong>. Activez-les, et autorisez le site ayekouen.github.io s’il figure dans la liste.' : `Dans ${app}, touchez l’icône à gauche de l’adresse, puis <strong>Autorisations</strong> et <strong>Notifications</strong>.`,
+      'Revenez ici et touchez de nouveau le bouton.']
+    : ['Cliquez sur l’icône à gauche de l’adresse, puis autorisez les notifications.', 'Revenez ici et réessayez.'];
+  return `<div id="psHelp" role="status" style="margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--gold-l,#fff4e0);color:var(--ink)"><strong>Le navigateur n’a pas accordé l’autorisation</strong><ol style="margin:8px 0 0;padding-left:20px;line-height:1.5">${steps.map(s => `<li style="margin-top:4px">${s}</li>`).join('')}</ol>${/SamsungBrowser/.test(ua) ? '<p style="margin:10px 0 0">Si rien ne change, ouvrez Nuittea Manager avec Chrome ou Edge et activez-y les notifications.</p>' : ''}</div>`;
+}
+async function pushSub(){ try { const r = await swReady(); return await getSub(r); } catch (_) { return null; } }
 async function openPushSettings(){
   const ok = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), inst = typeof isStandalone === 'function' && isStandalone();
@@ -2742,7 +2764,7 @@ async function openPushSettings(){
   const status = !ok ? (ios && !inst ? 'Sur iPhone, installez d’abord l’application sur l’écran d’accueil (Partager → Sur l’écran d’accueil), puis ouvrez-la depuis l’icône. iOS 16.4 ou plus récent est nécessaire.' : 'Ce navigateur ne permet pas les notifications. Utilisez Chrome, Edge ou Firefox.')
     : Notification.permission === 'denied' ? 'Les notifications sont bloquées pour ce site dans les réglages du navigateur. Autorisez-les (icône à gauche de l’adresse), puis revenez ici.'
     : row ? 'Activées sur cet appareil.' : 'Désactivées sur cet appareil.';
-  modal(`<button type="button" class="small ghost" id="psBack" style="border:0;padding-left:0">‹ Mon compte</button><h2 style="font-size:22px;margin:4px 0 6px">Notifications</h2>
+  modal(`<button type="button" class="small ghost" id="psBack" style="margin:0 0 6px">‹ Mon compte</button><h2 style="font-size:22px;margin:4px 0 6px">Notifications</h2>
     <p class="muted" style="margin:0 0 12px">${status}</p>
     ${row ? `<div class="st-l" style="margin-bottom:12px">${PUSH_KINDS.filter(([k]) => k !== 'control' || can(['owner','admin'])).map(([k, l]) => `<label class="row between" style="padding:10px 12px;flex-wrap:nowrap;margin:0;font-weight:500"><span>${l}</span><input type="checkbox" data-pk="${k}" ${prefs[k] !== false ? 'checked' : ''} style="width:22px;height:22px;min-height:0"></label>`).join('')}</div>
       <div class="row"><button type="button" class="primary" id="psTest">Envoyer un test</button><button type="button" class="ghost" id="psOff">Désactiver sur cet appareil</button></div>`
@@ -2750,17 +2772,19 @@ async function openPushSettings(){
     <p class="muted" style="font-size:12px;margin:12px 0 0">Chaque appareil s’active séparément. Vous ne recevez que ce que votre rôle permet de voir.</p>`);
   $('modalBody').style.maxWidth = '480px';
   $('psBack').onclick = () => openAccount();
-  if ($('psOn')) $('psOn').onclick = async () => { const b = $('psOn'); b.disabled = true; b.textContent = 'Activation…';
+  if ($('psOn')) $('psOn').onclick = async () => { const b = $('psOn'); b.disabled = true; b.textContent = 'Répondez à la demande du navigateur…'; const old = $('psHelp'); if (old) old.remove();
+    const again = () => { b.disabled = false; b.textContent = 'Activer les notifications sur cet appareil'; };
     try {
-      if ((await Notification.requestPermission()) !== 'granted') throw new Error('Autorisation refusée.');
-      const { data: k, error: ke } = await sb.functions.invoke('push', { body: { action: 'key' } }); if (ke) throw new Error(await fnErr(ke));
-      const reg = await navigator.serviceWorker.ready;
-      const s2 = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.key) });
+      if ((await askPush()) !== 'granted') { again(); if (b.isConnected) b.insertAdjacentHTML('afterend', pushHelp()); return; }
+      b.textContent = 'Activation…';
+      const { data: k, error: ke } = await withLimit(sb.functions.invoke('push', { body: { action: 'key' } }), 20000, 'Le serveur ne répond pas. Vérifiez votre connexion, puis réessayez.'); if (ke) throw new Error(await fnErr(ke));
+      const reg = await swReady();
+      const s2 = (await getSub(reg)) || await withLimit(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(k.key) }), 25000, 'Le service de notifications du navigateur ne répond pas. Réessayez, ou utilisez Chrome ou Edge.');
       const j = s2.toJSON();
       const { error } = await sb.from('push_subscriptions').upsert({ user_id: S.session.user.id, organization_id: S.org, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, user_agent: navigator.userAgent.slice(0, 200) }, { onConflict: 'endpoint' });
       if (error) throw new Error(errMsg(error));
-      toast('Notifications activées sur cet appareil.'); openPushSettings();
-    } catch (x) { b.disabled = false; b.textContent = 'Activer les notifications sur cet appareil'; toast(x.message || 'Activation impossible.', true); } };
+      toast('Notifications activées sur cet appareil.'); if (b.isConnected) openPushSettings();
+    } catch (x) { again(); toast(x.message || 'Activation impossible.', true); } };
   document.querySelectorAll('[data-pk]').forEach(c => c.onchange = async () => { const p2 = { ...prefs, [c.dataset.pk]: c.checked }; Object.assign(prefs, p2); const { error } = await sb.from('push_subscriptions').update({ prefs: p2 }).eq('id', row.id); if (error) toast(errMsg(error), true); });
   if ($('psTest')) $('psTest').onclick = async () => { const { data, error } = await sb.functions.invoke('push', { body: { action: 'test' } }); if (error) return toast(await fnErr(error), true); toast(data.sent ? 'Test envoyé : la notification arrive dans quelques secondes.' : 'Envoi impossible : réactivez les notifications.', !data.sent); };
   if ($('psOff')) $('psOff').onclick = async () => { try { await sb.from('push_subscriptions').delete().eq('id', row.id); const s3 = await pushSub(); if (s3) await s3.unsubscribe(); } catch (_) {} toast('Notifications désactivées sur cet appareil.'); openPushSettings(); };
